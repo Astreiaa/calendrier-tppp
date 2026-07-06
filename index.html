@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendrier éditorial — Temporis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Montserrat+Alternates:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #d60002;
+  --black: #0d0d0d;
+  --ink: #171717;
+  --ink-soft: #4a4a4a;
+  --muted: #8a8a8a;
+  --paper: #ffffff;
+  --paper-off: #fafafa;
+  --line: #e4e4e4;
+  --line-strong: #cfcfcf;
+  --radius: 4px;
+  --font-display: 'Montserrat Alternates', 'Montserrat', sans-serif;
+  --font-body: 'Montserrat', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--red); color: #fff; }
+
+.topbar {
+  background: var(--black);
+  color: #fff;
+  padding: 30px 40px 26px;
+  border-bottom: 4px solid var(--red);
+}
+.topbar-inner { max-width: 1400px; margin: 0 auto; }
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 0 0 10px;
+}
+.topbar h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.topbar p.sub {
+  margin: 0;
+  color: #c7c7c7;
+  font-size: 14px;
+  max-width: 680px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.topbar-meta {
+  display: flex;
+  gap: 0;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 18px;
+}
+.meta-stat {
+  display:flex;
+  flex-direction:column;
+  padding: 0 28px 0 0;
+  margin-right: 28px;
+  border-right: 1px solid #2a2a2a;
+}
+.meta-stat:last-child { border-right: none; }
+.meta-stat .num { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: #fff; line-height: 1; }
+.meta-stat .lbl { font-size: 10.5px; color: #999; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 6px; }
+
+.help-banner {
+  margin-top: 18px;
+  border: 1px solid #2a2a2a;
+  border-left: 3px solid var(--red);
+  padding: 11px 16px;
+  font-size: 12.5px;
+  color: #d5d5d5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.help-banner b { color: #fff; }
+
+.ribbon-wrap {
+  background: #fff;
+  padding: 0 40px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line-strong);
+}
+.ribbon {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  cursor: pointer;
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  transition: color .15s ease, border-color .15s ease;
+}
+.nav-btn .nav-num {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  color: #c2c2c2;
+}
+.nav-btn .nav-label { font-size: 13px; font-weight: 600; letter-spacing: 0.01em; }
+.nav-btn:hover { color: var(--ink); }
+.nav-btn.active { color: var(--black); border-color: var(--red); }
+.nav-btn.active .nav-num { color: var(--red); }
+
+main { max-width: 1400px; margin: 0 auto; padding: 32px 40px 90px; }
+.month-panel { display: none; animation: fadein .2s ease; }
+.month-panel.active { display: block; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.month-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--black);
+}
+.month-number {
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 0.9;
+}
+.month-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.month-theme {
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.month-count {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--black);
+  padding: 3px 10px;
+}
+
+.temps-forts { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+.temps-forts-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--black);
+  flex-shrink: 0;
+  padding-top: 6px;
+}
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12.5px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.highlight-box {
+  background: var(--paper-off);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+.highlight-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--black);
+  margin-bottom: 10px;
+}
+.highlight-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+.oppo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; }
+.oppo-col ul { margin: 8px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px 22px;
+  position: relative;
+  border-top: 3px solid var(--black);
+}
+.card.card-journee { border-top: 3px solid var(--red); }
+.journee-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--red);
+  padding: 4px 10px;
+  margin-bottom: 12px;
+}
+.card-head { display: flex; gap: 12px; margin-bottom: 12px; }
+.card-icon {
+  font-size: 20px;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--paper-off);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.card-eyebrow {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+  color: var(--black);
+}
+
+.field-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin: 14px 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pencil {
+  opacity: 0;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--red);
+  transition: opacity .12s ease;
+}
+.field-label:hover .pencil,
+.card:hover .pencil { opacity: 0.7; }
+.pencil:hover { opacity: 1 !important; }
+
+.objectif, .texte, .conseil, .adapt-items, .card-title, .month-name, .month-theme, .pill, .highlight-list li, .oppo-col li {
+  outline: none;
+  border-radius: 2px;
+  transition: background .12s ease, box-shadow .12s ease;
+}
+.objectif { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; }
+.texte {
+  font-size: 13.5px;
+  white-space: pre-line;
+  line-height: 1.65;
+  background: var(--paper-off);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 13px 15px;
+  color: var(--ink);
+}
+.conseil {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-style: italic;
+  border-left: 2px solid var(--line-strong);
+  padding: 2px 0 2px 12px;
+}
+[contenteditable="true"]:hover {
+  background: #fdf1f1;
+  box-shadow: 0 0 0 1px #f3c9c8;
+}
+.texte[contenteditable="true"]:hover { box-shadow: 0 0 0 1px #f3c9c8 inset; background: #fdf1f1; }
+[contenteditable="true"]:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.chiprow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.chip-net { background: var(--black); color: #fff; }
+.chip-agence { background: #fff; color: var(--black); border: 1.5px solid var(--black); }
+
+.adapt-block { margin-top: 16px; border-top: 1px dashed var(--line-strong); padding-top: 13px; }
+.adapt-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.adapt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; flex-wrap: wrap; }
+.adapt-items { font-size: 12.5px; color: var(--ink-soft); flex: 1; min-width: 120px; padding: 2px 4px; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 28px;
+  padding: 15px 20px;
+  background: var(--paper-off);
+  border: 1px solid var(--line);
+  align-items: center;
+}
+.legend-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.searchbar input {
+  flex: 1;
+  max-width: 340px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  font-size: 13px;
+  font-family: var(--font-body);
+  background: #fff;
+}
+.searchbar input:focus { outline: none; border-color: var(--red); }
+.print-btn {
+  border: 1.5px solid var(--black);
+  background: #fff;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: var(--black);
+}
+.print-btn:hover { background: var(--black); color: #fff; }
+
+footer {
+  text-align: center;
+  padding: 26px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 720px) {
+  .topbar { padding: 22px 20px 18px; }
+  main { padding: 22px 18px 60px; }
+  .ribbon-wrap { padding: 0 14px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .month-number { font-size: 34px; }
+  .meta-stat { margin-right: 16px; padding-right: 16px; }
+}
+
+@media print {
+  .ribbon-wrap, .searchbar, .help-banner, .pencil { display: none !important; }
+  .month-panel { display: block !important; page-break-after: always; }
+  [contenteditable="true"]:hover, [contenteditable="true"]:focus { background: none; box-shadow: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <p class="eyebrow">Communication &amp; réseaux sociaux — Groupe Temporis</p>
+    <h1>Calendrier éditorial annuel</h1>
+    <p class="sub">Une sélection d'idées de publication pour chaque mois : objectif, texte type, réseau conseillé, conseil pratique — avec les adaptations propres à chaque agence (Brive, Biars, Sarlat, Souillac, Terrasson) et des idées reliées aux journées mondiales officielles de l'ONU, de l'OIT, de l'OMS et de l'EAPM.</p>
+    <div class="topbar-meta">
+      <div class="meta-stat"><span class="num">12</span><span class="lbl">mois couverts</span></div>
+      <div class="meta-stat"><span class="num">78</span><span class="lbl">idées de publication</span></div>
+      <div class="meta-stat"><span class="num">14</span><span class="lbl">journées mondiales officielles</span></div>
+      <div class="meta-stat"><span class="num">5</span><span class="lbl">agences</span></div>
+    </div>
+    <div class="help-banner">&#9998; <span><b>Document modifiable :</b> cliquez sur n'importe quel texte (titre, objectif, exemple, conseil, étiquette) pour le corriger directement dans la page.</span></div>
+  </div>
+</div>
+
+<div class="ribbon-wrap">
+  <nav class="ribbon">
+    <button class="nav-btn" data-target="month-janvier"><span class="nav-num">01</span><span class="nav-label">Janvier</span></button><button class="nav-btn" data-target="month-f-vrier"><span class="nav-num">02</span><span class="nav-label">Février</span></button><button class="nav-btn" data-target="month-mars"><span class="nav-num">03</span><span class="nav-label">Mars</span></button><button class="nav-btn" data-target="month-avril"><span class="nav-num">04</span><span class="nav-label">Avril</span></button><button class="nav-btn" data-target="month-mai"><span class="nav-num">05</span><span class="nav-label">Mai</span></button><button class="nav-btn" data-target="month-juin"><span class="nav-num">06</span><span class="nav-label">Juin</span></button><button class="nav-btn" data-target="month-juillet"><span class="nav-num">07</span><span class="nav-label">Juillet</span></button><button class="nav-btn" data-target="month-ao-t"><span class="nav-num">08</span><span class="nav-label">Août</span></button><button class="nav-btn" data-target="month-septembre"><span class="nav-num">09</span><span class="nav-label">Septembre</span></button><button class="nav-btn" data-target="month-octobre"><span class="nav-num">10</span><span class="nav-label">Octobre</span></button><button class="nav-btn" data-target="month-novembre"><span class="nav-num">11</span><span class="nav-label">Novembre</span></button><button class="nav-btn" data-target="month-d-cembre"><span class="nav-num">12</span><span class="nav-label">Décembre</span></button>
+  </nav>
+</div>
+
+<main>
+  <div class="searchbar">
+    <input type="text" id="searchInput" placeholder="Rechercher une idée, un mot-clé…">
+    <button class="print-btn" onclick="window.print()">Exporter / Imprimer</button>
+  </div>
+
+  <div class="legend">
+    <span class="legend-title">Agences</span>
+    <span class="chip chip-agence">Brive</span>
+    <span class="chip chip-agence">Biars</span>
+    <span class="chip chip-agence">Sarlat</span>
+    <span class="chip chip-agence">Souillac</span>
+    <span class="chip chip-agence">Terrasson</span>
+    <span class="legend-title" style="margin-left:14px;">Réseau</span>
+    <span class="chip chip-net">Facebook / Instagram / LinkedIn / TikTok…</span>
+    <span class="legend-title" style="margin-left:14px;">Repère</span>
+    <span class="journee-badge" style="position:static; margin:0;">🌍 Journée mondiale officielle</span>
+  </div>
+
+  
+    <section class="month-panel" id="month-janvier" data-month="janvier">
+      <div class="month-header">
+        <div class="month-number">01</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Janvier</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Nouveau départ, nouvelles ambitions</div>
+          <span class="month-count">6 idées</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">1er janvier — Nouvel An</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="janvier-idea-0" data-search="Mon objectif professionnel de l&#x27;année Créer de l&#x27;engagement autour de la nouvelle année et générer des candidatures spontanées. La période est propice à la projection : c&#x27;est le moment où les candidats se reposent le plus de questions sur leur avenir professionnel, il faut être présent dans cette réflexion. Nouvelle année, nouveaux projets ✨
+
+En 2027, quel est votre objectif professionnel ?
+
+✅ Trouver un CDI
+✅ Changer de métier
+✅ Trouver un emploi près de chez moi
+✅ Développer mes compétences
+
+Dites-nous en commentaire 👇 ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Mon objectif professionnel de l&#x27;année</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer de l&#x27;engagement autour de la nouvelle année et générer des candidatures spontanées. La période est propice à la projection : c&#x27;est le moment où les candidats se reposent le plus de questions sur leur avenir professionnel, il faut être présent dans cette réflexion.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram Stories</span><span class="chip chip-net">Instagram Post</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Nouvelle année, nouveaux projets ✨
+
+En 2027, quel est votre objectif professionnel ?
+
+✅ Trouver un CDI
+✅ Changer de métier
+✅ Trouver un emploi près de chez moi
+✅ Développer mes compétences
+
+Dites-nous en commentaire 👇</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Activer un sondage natif Instagram/Facebook plutôt qu&#x27;un simple visuel : le taux de réponse est bien supérieur et l&#x27;algorithme favorise les publications interactives en début de mois.</div>
+        
+      </article>
+      <article class="card" id="janvier-idea-1" data-search="Témoignage CDI obtenu Rassurer les candidats qui hésitent encore à passer par l&#x27;intérim et démontrer, preuve à l&#x27;appui, que la mission peut être un vrai tremplin vers l&#x27;embauche durable. C&#x27;est l&#x27;un des freins les plus fréquents à lever auprès des candidats. &quot;Je suis arrivé pour une mission de 15 jours. Aujourd&#x27;hui je suis en CDI.&quot;
+
+Merci à Thomas pour sa confiance et bravo pour ce beau parcours 👏
+
+(Photo du salarié dans son entreprise) ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Témoignage CDI obtenu</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Rassurer les candidats qui hésitent encore à passer par l&#x27;intérim et démontrer, preuve à l&#x27;appui, que la mission peut être un vrai tremplin vers l&#x27;embauche durable. C&#x27;est l&#x27;un des freins les plus fréquents à lever auprès des candidats.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">&quot;Je suis arrivé pour une mission de 15 jours. Aujourd&#x27;hui je suis en CDI.&quot;
+
+Merci à Thomas pour sa confiance et bravo pour ce beau parcours 👏
+
+(Photo du salarié dans son entreprise)</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Toujours demander l&#x27;accord écrit du candidat et de l&#x27;entreprise avant publication, et varier les métiers mis en avant d&#x27;un mois sur l&#x27;autre pour ne pas se limiter à un seul secteur.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">BTP ou transport</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Logistique</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie</span></div></div>
+      </article>
+      <article class="card" id="janvier-idea-2" data-search="Top métiers qui recrutent Générer des candidatures immédiates sur les postes prioritaires du moment. Un format court et rythmé, facile à partager, qui fonctionne particulièrement bien en début d&#x27;année quand les candidats sont en recherche active. 🔥 TOP 5 DES MÉTIERS QUI RECRUTENT
+
+Cariste
+Maçon
+Chauffeur SPL
+Conducteur de ligne
+Préparateur de commande
+
+➡️ Candidatez dès maintenant. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Top métiers qui recrutent</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Générer des candidatures immédiates sur les postes prioritaires du moment. Un format court et rythmé, facile à partager, qui fonctionne particulièrement bien en début d&#x27;année quand les candidats sont en recherche active.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram Carrousel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🔥 TOP 5 DES MÉTIERS QUI RECRUTENT
+
+Cariste
+Maçon
+Chauffeur SPL
+Conducteur de ligne
+Préparateur de commande
+
+➡️ Candidatez dès maintenant.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Mettre à jour ce top 5 chaque mois avec les vrais postes ouverts de l&#x27;agence : le carrousel devient alors un format récurrent que les abonnés attendent.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Serveur · Cuisinier · Réceptionniste</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Conducteur de ligne · Agent de production</span></div></div>
+      </article>
+      <article class="card" id="janvier-idea-3" data-search="Anticiper ses recrutements de l&#x27;année Développer le portefeuille entreprises en se positionnant comme conseil stratégique dès le début d&#x27;année, avant que les besoins urgents n&#x27;arrivent. Un message pédagogique qui installe la relation de confiance avec les décideurs RH. Janvier est souvent le meilleur moment pour préparer ses recrutements.
+
+Départs à la retraite, saison estivale, pics d&#x27;activité...
+
+Les entreprises qui anticipent recrutent mieux. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Anticiper ses recrutements de l&#x27;année</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Développer le portefeuille entreprises en se positionnant comme conseil stratégique dès le début d&#x27;année, avant que les besoins urgents n&#x27;arrivent. Un message pédagogique qui installe la relation de confiance avec les décideurs RH.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Janvier est souvent le meilleur moment pour préparer ses recrutements.
+
+Départs à la retraite, saison estivale, pics d&#x27;activité...
+
+Les entreprises qui anticipent recrutent mieux.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ajouter un appel à l&#x27;action clair en fin de post : &quot;Parlons de vos besoins 2027&quot; avec un lien vers une prise de rendez-vous ou le numéro de l&#x27;agence.</div>
+        
+      </article>
+      <article class="card" id="janvier-idea-4" data-search="Les métiers pénuriques du territoire Positionner l&#x27;agence comme experte RH locale, capable de donner une lecture fine et à jour du marché de l&#x27;emploi du bassin. Ce type de contenu à forte valeur ajoutée fidélise l&#x27;audience professionnelle sur LinkedIn. Quels sont les métiers les plus difficiles à recruter aujourd&#x27;hui sur notre territoire ?
+
+Nos observations :
+✅ Chauffeurs SPL
+✅ Soudeurs
+✅ Conducteurs de ligne
+✅ Maçons ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les métiers pénuriques du territoire</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Positionner l&#x27;agence comme experte RH locale, capable de donner une lecture fine et à jour du marché de l&#x27;emploi du bassin. Ce type de contenu à forte valeur ajoutée fidélise l&#x27;audience professionnelle sur LinkedIn.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Quels sont les métiers les plus difficiles à recruter aujourd&#x27;hui sur notre territoire ?
+
+Nos observations :
+✅ Chauffeurs SPL
+✅ Soudeurs
+✅ Conducteurs de ligne
+✅ Maçons</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Illustrer avec un chiffre concret (durée moyenne d&#x27;un recrutement, nombre d&#x27;offres ouvertes) pour renforcer la crédibilité du propos.</div>
+        
+      </article>
+      <article class="card" id="janvier-idea-5" data-search="Chiffres clés de l&#x27;agence Valoriser les résultats de l&#x27;année écoulée et remercier candidats et entreprises pour leur confiance. Un bilan chiffré rassure et légitime l&#x27;expertise de l&#x27;agence auprès des deux publics. 📊 Temporis Brive en 2026 :
+✅ 580 candidats accompagnés
+✅ 215 missions réalisées
+✅ 32 CDI signés
+✅ 120 entreprises clientes
+
+Merci pour votre confiance ❤️ ">
+        
+        <div class="card-head">
+          <div class="card-icon">📊</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Chiffres clés de l&#x27;agence</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les résultats de l&#x27;année écoulée et remercier candidats et entreprises pour leur confiance. Un bilan chiffré rassure et légitime l&#x27;expertise de l&#x27;agence auprès des deux publics.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📊 Temporis Brive en 2026 :
+✅ 580 candidats accompagnés
+✅ 215 missions réalisées
+✅ 32 CDI signés
+✅ 120 entreprises clientes
+
+Merci pour votre confiance ❤️</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Un visuel type infographie simple (chiffres en gros, une couleur, une police) fonctionne mieux qu&#x27;un long texte pour ce genre de bilan.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-f-vrier" data-month="f-vrier">
+      <div class="month-header">
+        <div class="month-number">02</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Février</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Le bon matching &amp; justice sociale au travail</div>
+          <span class="month-count">6 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">20 février — Journée mondiale de la justice sociale (ONU)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="f-vrier-idea-0" data-search="Trouver l&#x27;entreprise qui vous correspond Créer un parallèle léger avec la Saint-Valentin pour parler, sur un ton plus humain, de ce qui fait un recrutement réussi : l&#x27;accord entre les valeurs du candidat et celles de l&#x27;entreprise, pas seulement les compétences. Chez Temporis, nous croyons au bon matching ❤️
+
+Parce qu&#x27;un emploi ne se résume pas à une fiche de poste.
+
+Nous cherchons aussi une entreprise qui vous ressemble. ">
+        
+        <div class="card-head">
+          <div class="card-icon">❤️</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Trouver l&#x27;entreprise qui vous correspond</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer un parallèle léger avec la Saint-Valentin pour parler, sur un ton plus humain, de ce qui fait un recrutement réussi : l&#x27;accord entre les valeurs du candidat et celles de l&#x27;entreprise, pas seulement les compétences.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Chez Temporis, nous croyons au bon matching ❤️
+
+Parce qu&#x27;un emploi ne se résume pas à une fiche de poste.
+
+Nous cherchons aussi une entreprise qui vous ressemble.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Publier autour du 10-13 février pour profiter du pic d&#x27;engagement lié à la Saint-Valentin sans tomber dans le hors-sujet commercial.</div>
+        
+      </article>
+      <article class="card" id="f-vrier-idea-1" data-search="Le match parfait Valoriser en images le parcours d&#x27;accompagnement candidat, du dépôt de CV jusqu&#x27;à la signature du CDI, pour démystifier le processus et rassurer les candidats hésitants sur la simplicité de la démarche. Vidéo : 📄 CV ➡️ Appel agence ➡️ Entretien ➡️ Mission ➡️ CDI
+
+Texte : &quot;Quand Temporis trouve enfin ton match parfait ❤️&quot; ">
+        
+        <div class="card-head">
+          <div class="card-icon">❤️</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Le match parfait</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser en images le parcours d&#x27;accompagnement candidat, du dépôt de CV jusqu&#x27;à la signature du CDI, pour démystifier le processus et rassurer les candidats hésitants sur la simplicité de la démarche.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">TikTok</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Vidéo : 📄 CV ➡️ Appel agence ➡️ Entretien ➡️ Mission ➡️ CDI
+
+Texte : &quot;Quand Temporis trouve enfin ton match parfait ❤️&quot;</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Utiliser une musique tendance et des transitions rapides (1-2 secondes par étape) pour maximiser la rétention sur Reels/TikTok.</div>
+        
+      </article>
+      <article class="card" id="f-vrier-idea-2" data-search="Parcoursup et métiers locaux Toucher les jeunes en pleine réflexion d&#x27;orientation au moment où Parcoursup ouvre ses vœux, en leur montrant des métiers concrets et accessibles sur leur propre territoire plutôt que des filières abstraites. Tu ne sais pas encore vers quel métier t&#x27;orienter ?
+
+Voici 5 secteurs qui recrutent sur notre territoire. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎓</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Parcoursup et métiers locaux</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Toucher les jeunes en pleine réflexion d&#x27;orientation au moment où Parcoursup ouvre ses vœux, en leur montrant des métiers concrets et accessibles sur leur propre territoire plutôt que des filières abstraites.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Tu ne sais pas encore vers quel métier t&#x27;orienter ?
+
+Voici 5 secteurs qui recrutent sur notre territoire.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Associer ce post à un partenariat local (lycée, CFA, mission locale) pour toucher directement le public jeune via leurs propres canaux.</div>
+        
+      </article>
+      <article class="card" id="f-vrier-idea-3" data-search="Pourquoi un recrutement échoue ? Montrer l&#x27;expertise RH de l&#x27;agence en expliquant que la réussite d&#x27;un recrutement dépend autant de l&#x27;intégration et de la culture d&#x27;entreprise que des compétences techniques du candidat. Un recrutement ne repose pas uniquement sur les compétences.
+
+L&#x27;intégration, les attentes et les valeurs entrent aussi en jeu. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Pourquoi un recrutement échoue ?</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Montrer l&#x27;expertise RH de l&#x27;agence en expliquant que la réussite d&#x27;un recrutement dépend autant de l&#x27;intégration et de la culture d&#x27;entreprise que des compétences techniques du candidat.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Un recrutement ne repose pas uniquement sur les compétences.
+
+L&#x27;intégration, les attentes et les valeurs entrent aussi en jeu.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce format &quot;conseil RH court&quot; fonctionne bien en série : envisager un post similaire chaque mois pour construire une vraie ligne éditoriale d&#x27;expertise sur LinkedIn.</div>
+        
+      </article>
+      <article class="card" id="f-vrier-idea-4" data-search="Journée terrain entreprise Humaniser la relation client en montrant concrètement le travail de terrain de l&#x27;équipe auprès des entreprises partenaires, au-delà du simple placement de candidats. (Photo devant l&#x27;entreprise)
+
+Aujourd&#x27;hui notre équipe est allée à la rencontre des entreprises du territoire afin d&#x27;échanger sur leurs besoins pour 2027. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée terrain entreprise</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Humaniser la relation client en montrant concrètement le travail de terrain de l&#x27;équipe auprès des entreprises partenaires, au-delà du simple placement de candidats.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">(Photo devant l&#x27;entreprise)
+
+Aujourd&#x27;hui notre équipe est allée à la rencontre des entreprises du territoire afin d&#x27;échanger sur leurs besoins pour 2027.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Toujours citer le nom de l&#x27;entreprise visitée (avec son accord) : cela crée un contenu que l&#x27;entreprise elle-même aura envie de partager sur ses propres réseaux.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">CAB Rugby — Esprit d&#x27;équipe</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Premiers recrutements saisonniers — Hôtellerie</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Préparation saison touristique</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Métiers industriels</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">BTP et industrie</span></div></div>
+      </article>
+      <article class="card card-journee" id="f-vrier-idea-5" data-search="Journée mondiale de la justice sociale — 20 février S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de Temporis en faveur de l&#x27;égalité des chances dans l&#x27;accès à l&#x27;emploi, quel que soit le profil, l&#x27;âge ou le parcours du candidat. 🌍 20 février, Journée mondiale de la justice sociale.
+
+Chez Temporis, nous croyons que chacun mérite une chance sur le marché du travail, quel que soit son parcours.
+
+Donner sa chance, c&#x27;est aussi ça, notre métier. 🌍 Journée mondiale de la justice sociale — 20 février (ONU)">
+        <div class="journee-badge">🌍 🌍 Journée mondiale de la justice sociale — 20 février (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée mondiale de la justice sociale — 20 février</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de Temporis en faveur de l&#x27;égalité des chances dans l&#x27;accès à l&#x27;emploi, quel que soit le profil, l&#x27;âge ou le parcours du candidat.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🌍 20 février, Journée mondiale de la justice sociale.
+
+Chez Temporis, nous croyons que chacun mérite une chance sur le marché du travail, quel que soit son parcours.
+
+Donner sa chance, c&#x27;est aussi ça, notre métier.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Illustrer avec un témoignage concret de candidat ayant retrouvé un emploi malgré un parcours atypique (longue coupure, reconversion tardive, etc.).</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-mars" data-month="mars">
+      <div class="month-header">
+        <div class="month-number">03</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Mars</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Talents, diversité et égalité des chances</div>
+          <span class="month-count">11 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">8 mars — Journée internationale des droits des femmes (ONU)</span><span class="pill" contenteditable="true" spellcheck="false">20 mars — Journée internationale du bonheur (ONU)</span><span class="pill" contenteditable="true" spellcheck="false">Début des recrutements printemps / saison</span><span class="pill" contenteditable="true" spellcheck="false">Reprise d&#x27;activité dans de nombreux secteurs (BTP, tourisme, espaces verts, logistique)</span></div></div>
+      
+        <div class="highlight-box">
+          <div class="highlight-title">Publications phares du mois</div>
+          <ul class="highlight-list"><li contenteditable="true" spellcheck="false">👩 Les femmes qui font bouger nos métiers</li><li contenteditable="true" spellcheck="false">🌷 Les recrutements du printemps sont ouverts</li><li contenteditable="true" spellcheck="false">🔄 Oser changer de métier</li><li contenteditable="true" spellcheck="false">🏢 Portrait d&#x27;une dirigeante locale</li><li contenteditable="true" spellcheck="false">🎥 Une journée avec l&#x27;équipe Temporis</li></ul>
+        </div>
+      
+      <div class="card-grid">
+        
+      <article class="card card-journee" id="mars-idea-0" data-search="Les femmes qui font bouger nos métiers Valoriser les parcours féminins dans des métiers traditionnellement masculins, casser les stéréotypes de genre et développer l&#x27;attractivité de secteurs qui peinent à recruter, en s&#x27;appuyant sur la Journée internationale des droits des femmes. 📸 Portrait d&#x27;une intérimaire.
+
+À l&#x27;occasion de la Journée internationale des droits des femmes, nous mettons à l&#x27;honneur Julie, conductrice d&#x27;engins.
+
+&quot;Je ne pensais pas me diriger vers ce métier il y a encore quelques années. Aujourd&#x27;hui, je m&#x27;épanouis pleinement dans mon travail.&quot;
+
+Merci à elle pour son témoignage 👏 👩 Journée internationale des droits des femmes — 8 mars (ONU)">
+        <div class="journee-badge">🌍 👩 Journée internationale des droits des femmes — 8 mars (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les femmes qui font bouger nos métiers</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les parcours féminins dans des métiers traditionnellement masculins, casser les stéréotypes de genre et développer l&#x27;attractivité de secteurs qui peinent à recruter, en s&#x27;appuyant sur la Journée internationale des droits des femmes.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Portrait d&#x27;une intérimaire.
+
+À l&#x27;occasion de la Journée internationale des droits des femmes, nous mettons à l&#x27;honneur Julie, conductrice d&#x27;engins.
+
+&quot;Je ne pensais pas me diriger vers ce métier il y a encore quelques années. Aujourd&#x27;hui, je m&#x27;épanouis pleinement dans mon travail.&quot;
+
+Merci à elle pour son témoignage 👏</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Prévoir plusieurs portraits (2 à 3) publiés dans la semaine du 8 mars plutôt qu&#x27;un seul, pour construire une vraie série identifiable.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">Conductrice SPL · Maçonne · Électricienne</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Conductrice de ligne · Technicienne de production</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Responsable d&#x27;hébergement · Cheffe de cuisine</span></div></div>
+      </article>
+      <article class="card" id="mars-idea-1" data-search="Oser changer de métier Montrer, preuve à l&#x27;appui, que la reconversion professionnelle est accessible et accompagnée, pour lever un frein fréquent chez les candidats qui n&#x27;osent pas quitter un secteur qu&#x27;ils connaissent. 📸 Avant / Après
+
+Avant : vendeuse.
+Aujourd&#x27;hui : préparatrice de commandes.
+
+Grâce à sa motivation et à son accompagnement avec Temporis, Sophie a changé de voie professionnelle.
+
+Et vous, quel métier aimeriez-vous découvrir ? ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Oser changer de métier</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Montrer, preuve à l&#x27;appui, que la reconversion professionnelle est accessible et accompagnée, pour lever un frein fréquent chez les candidats qui n&#x27;osent pas quitter un secteur qu&#x27;ils connaissent.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Avant / Après
+
+Avant : vendeuse.
+Aujourd&#x27;hui : préparatrice de commandes.
+
+Grâce à sa motivation et à son accompagnement avec Temporis, Sophie a changé de voie professionnelle.
+
+Et vous, quel métier aimeriez-vous découvrir ?</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Le format &quot;avant / après&quot; fonctionne très bien en carrousel ou en story avec un curseur avant/après, si l&#x27;outil le permet.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-2" data-search="Les recrutements du printemps sont ouverts Générer des candidatures en profitant de la reprise saisonnière de nombreux secteurs (BTP, agroalimentaire, tourisme) qui recommencent à recruter dès le mois de mars. 🌷 Le printemps arrive, les recrutements aussi !
+
+Nos entreprises partenaires recherchent actuellement :
+✅ Caristes
+✅ Chauffeurs SPL
+✅ Agents de production
+✅ Maçons
+✅ Employés polyvalents
+
+Candidatez directement auprès de votre agence. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les recrutements du printemps sont ouverts</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Générer des candidatures en profitant de la reprise saisonnière de nombreux secteurs (BTP, agroalimentaire, tourisme) qui recommencent à recruter dès le mois de mars.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🌷 Le printemps arrive, les recrutements aussi !
+
+Nos entreprises partenaires recherchent actuellement :
+✅ Caristes
+✅ Chauffeurs SPL
+✅ Agents de production
+✅ Maçons
+✅ Employés polyvalents
+
+Candidatez directement auprès de votre agence.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Coupler cette publication avec un boost payant léger ciblé localement : le retour sur investissement est généralement bon sur ce type de post &quot;offre directe&quot;.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">BTP · Transport</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie · Agroalimentaire</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Logistique</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie · BTP</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme · Hôtellerie</span></div></div>
+      </article>
+      <article class="card" id="mars-idea-3" data-search="Le métier auquel je ne pensais pas Faire découvrir des métiers peu connus ou mal perçus, en montrant qu&#x27;un parcours professionnel peut prendre des directions inattendues et positives. 🎥 Format vidéo court.
+
+Quand Thomas est venu nous rencontrer, il cherchait un emploi de manutentionnaire.
+
+Aujourd&#x27;hui il est conducteur de ligne et ne regrette pas son choix.
+
+Texte :
+
+Un métier peut parfois en cacher un autre 👀 ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Le métier auquel je ne pensais pas</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Faire découvrir des métiers peu connus ou mal perçus, en montrant qu&#x27;un parcours professionnel peut prendre des directions inattendues et positives.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎥 Format vidéo court.
+
+Quand Thomas est venu nous rencontrer, il cherchait un emploi de manutentionnaire.
+
+Aujourd&#x27;hui il est conducteur de ligne et ne regrette pas son choix.
+
+Texte :
+
+Un métier peut parfois en cacher un autre 👀</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Filmer si possible sur le poste de travail réel : le contexte visuel authentique génère beaucoup plus d&#x27;engagement qu&#x27;un simple portrait posé.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-4" data-search="La diversité, une richesse pour les entreprises Positionner Temporis comme partenaire RH convaincu que la diversité des profils (âge, genre, parcours, origine) est un facteur de performance, et non une contrainte réglementaire. Diversifier ses recrutements, c&#x27;est aussi diversifier les expériences, les compétences et les points de vue.
+
+Aujourd&#x27;hui, les entreprises qui ouvrent leurs recrutements à des profils variés gagnent en performance et en attractivité. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">La diversité, une richesse pour les entreprises</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Positionner Temporis comme partenaire RH convaincu que la diversité des profils (âge, genre, parcours, origine) est un facteur de performance, et non une contrainte réglementaire.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Diversifier ses recrutements, c&#x27;est aussi diversifier les expériences, les compétences et les points de vue.
+
+Aujourd&#x27;hui, les entreprises qui ouvrent leurs recrutements à des profils variés gagnent en performance et en attractivité.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Appuyer le propos avec une statistique sourcée (étude OIT, France Travail, etc.) pour renforcer la crédibilité du message RH.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-5" data-search="Portrait d&#x27;une dirigeante locale Valoriser une entreprise partenaire à travers le regard de sa dirigeante, en resserrant le lien entre le mois de mars et les enjeux d&#x27;égalité professionnelle dans le tissu économique local. 📸 Photo de la dirigeante.
+
+À l&#x27;occasion du mois de mars, rencontre avec Marie, dirigeante de l&#x27;entreprise XXX.
+
+Elle nous partage sa vision du recrutement, de la fidélisation et de l&#x27;évolution des métiers. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Portrait d&#x27;une dirigeante locale</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser une entreprise partenaire à travers le regard de sa dirigeante, en resserrant le lien entre le mois de mars et les enjeux d&#x27;égalité professionnelle dans le tissu économique local.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Photo de la dirigeante.
+
+À l&#x27;occasion du mois de mars, rencontre avec Marie, dirigeante de l&#x27;entreprise XXX.
+
+Elle nous partage sa vision du recrutement, de la fidélisation et de l&#x27;évolution des métiers.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Préparer 3-4 questions courtes en amont (vision du recrutement, plus grande fierté, conseil aux candidats) pour obtenir des réponses citables et publiables telles quelles.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-6" data-search="Les compétences qui feront la différence en 2027 Apporter de l&#x27;expertise RH en partageant une lecture prospective des compétences les plus recherchées, pour engager la conversation avec les décideurs d&#x27;entreprise sur LinkedIn. 📈 Les compétences les plus recherchées actuellement :
+
+✅ Adaptabilité
+✅ Polyvalence
+✅ Esprit d&#x27;équipe
+✅ Autonomie
+✅ Réactivité
+
+Les compétences techniques s&#x27;apprennent, le savoir-être reste essentiel. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 7</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les compétences qui feront la différence en 2027</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Apporter de l&#x27;expertise RH en partageant une lecture prospective des compétences les plus recherchées, pour engager la conversation avec les décideurs d&#x27;entreprise sur LinkedIn.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📈 Les compétences les plus recherchées actuellement :
+
+✅ Adaptabilité
+✅ Polyvalence
+✅ Esprit d&#x27;équipe
+✅ Autonomie
+✅ Réactivité
+
+Les compétences techniques s&#x27;apprennent, le savoir-être reste essentiel.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Décliner ce post en version &quot;candidat&quot; (comment valoriser ces soft skills sur un CV) pour toucher aussi l&#x27;audience côté recherche d&#x27;emploi.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-7" data-search="Les entreprises recrutent pour préparer l&#x27;été Créer un sentiment d&#x27;urgence chez les candidats saisonniers en rappelant que les recrutements estivaux démarrent en réalité bien avant juin, dès le mois de mars pour certains secteurs. ☀️ Certains pensent que les recrutements estivaux commencent en juin.
+
+En réalité, plusieurs de nos clients commencent leurs recrutements dès mars.
+
+Saisonniers, étudiants ou candidats à la recherche d&#x27;un emploi durable : c&#x27;est maintenant que tout se prépare. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 8</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les entreprises recrutent pour préparer l&#x27;été</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer un sentiment d&#x27;urgence chez les candidats saisonniers en rappelant que les recrutements estivaux démarrent en réalité bien avant juin, dès le mois de mars pour certains secteurs.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">☀️ Certains pensent que les recrutements estivaux commencent en juin.
+
+En réalité, plusieurs de nos clients commencent leurs recrutements dès mars.
+
+Saisonniers, étudiants ou candidats à la recherche d&#x27;un emploi durable : c&#x27;est maintenant que tout se prépare.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Republier une version actualisée de ce message chaque année en mars : le message &quot;anticiper l&#x27;été&quot; est intemporel et gagne en crédibilité avec la répétition.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Hôtellerie · Camping · Restauration</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme · Commerce</span></div></div>
+      </article>
+      <article class="card" id="mars-idea-8" data-search="Une journée avec notre équipe Humaniser l&#x27;agence en montrant les visages et le quotidien de l&#x27;équipe, pour rappeler qu&#x27;il y a des personnes derrière chaque recrutement, pas seulement une marque. 🎥 Mini reportage : accueil candidat / entretien / appel client / visite entreprise
+
+Derrière chaque recrutement, il y a des échanges, des rencontres et beaucoup d&#x27;humain. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 9</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Une journée avec notre équipe</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Humaniser l&#x27;agence en montrant les visages et le quotidien de l&#x27;équipe, pour rappeler qu&#x27;il y a des personnes derrière chaque recrutement, pas seulement une marque.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎥 Mini reportage : accueil candidat / entretien / appel client / visite entreprise
+
+Derrière chaque recrutement, il y a des échanges, des rencontres et beaucoup d&#x27;humain.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Demander à chaque membre de l&#x27;équipe de dire une phrase face caméra sur ce qu&#x27;il préfère dans son métier : cela rend le contenu plus vivant qu&#x27;un simple montage d&#x27;images.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-9" data-search="Le chiffre du mois Valoriser l&#x27;activité mensuelle de l&#x27;agence et remercier candidats et entreprises, dans la continuité du bilan annuel publié en janvier. 📊 En mars :
+✅ 38 missions pourvues
+✅ 8 CDI signés
+✅ 12 nouvelles entreprises accompagnées
+✅ 95 candidats rencontrés
+
+Merci pour votre confiance ! ">
+        
+        <div class="card-head">
+          <div class="card-icon">📊</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 10</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Le chiffre du mois</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser l&#x27;activité mensuelle de l&#x27;agence et remercier candidats et entreprises, dans la continuité du bilan annuel publié en janvier.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📊 En mars :
+✅ 38 missions pourvues
+✅ 8 CDI signés
+✅ 12 nouvelles entreprises accompagnées
+✅ 95 candidats rencontrés
+
+Merci pour votre confiance !</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Garder le même visuel type d&#x27;un mois à l&#x27;autre (couleurs, mise en page) pour créer un format reconnaissable par l&#x27;audience.</div>
+        
+      </article>
+      <article class="card" id="mars-idea-10" data-search="Idées Reels / TikTok du mois Créer du contenu tendance et viral autour de la reconversion et de la diversité professionnelle, en s&#x27;appuyant sur des formats courts qui fonctionnent bien sur les plateformes vidéo. Trend 1 — &quot;Personne ne croyait que je pouvais faire ce métier&quot; : femme dans un métier industriel/BTP, transition vers la personne en poste.
+
+Trend 2 — Une reconversion en 15 secondes : Avant 😕 recherche d&#x27;emploi → Après 😎 nouveau métier.
+
+Trend 3 — Ce qu&#x27;un recruteur regarde vraiment : format face caméra, CV / motivation / expérience / attitude. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée Reels</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Idées Reels / TikTok du mois</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer du contenu tendance et viral autour de la reconversion et de la diversité professionnelle, en s&#x27;appuyant sur des formats courts qui fonctionnent bien sur les plateformes vidéo.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">TikTok</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Trend 1 — &quot;Personne ne croyait que je pouvais faire ce métier&quot; : femme dans un métier industriel/BTP, transition vers la personne en poste.
+
+Trend 2 — Une reconversion en 15 secondes : Avant 😕 recherche d&#x27;emploi → Après 😎 nouveau métier.
+
+Trend 3 — Ce qu&#x27;un recruteur regarde vraiment : format face caméra, CV / motivation / expérience / attitude.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Vérifier la musique tendance de la semaine avant de tourner : elle change vite et conditionne fortement la portée organique du Reel.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-avril" data-month="avril">
+      <div class="month-header">
+        <div class="month-number">04</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Avril</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Préparer la saison &amp; saisir les opportunités</div>
+          <span class="month-count">13 idées · 2 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">1er avril — Poisson d&#x27;avril</span><span class="pill" contenteditable="true" spellcheck="false">28 avril — Journée mondiale de la sécurité et de la santé au travail (OIT)</span><span class="pill" contenteditable="true" spellcheck="false">Vacances de printemps</span><span class="pill" contenteditable="true" spellcheck="false">Début des recrutements estivaux</span></div></div>
+      
+      
+        <div class="highlight-box">
+          <div class="highlight-title">Opportunités locales à exploiter</div>
+          <div class="oppo-grid"><div class="oppo-col"><span class="chip chip-agence">Brive</span><ul><li contenteditable="true" spellcheck="false">Reprise des recrutements BTP et transport</li><li contenteditable="true" spellcheck="false">Actualité du CAB Rugby</li></ul></div><div class="oppo-col"><span class="chip chip-agence">Biars</span><ul><li contenteditable="true" spellcheck="false">Industrie agroalimentaire</li><li contenteditable="true" spellcheck="false">Métiers de production</li></ul></div><div class="oppo-col"><span class="chip chip-agence">Souillac</span><ul><li contenteditable="true" spellcheck="false">Préparation de la saison touristique</li><li contenteditable="true" spellcheck="false">Recrutements restauration</li></ul></div><div class="oppo-col"><span class="chip chip-agence">Terrasson</span><ul><li contenteditable="true" spellcheck="false">BTP</li><li contenteditable="true" spellcheck="false">Industrie</li><li contenteditable="true" spellcheck="false">Espaces verts</li></ul></div><div class="oppo-col"><span class="chip chip-agence">Sarlat</span><ul><li contenteditable="true" spellcheck="false">Campings</li><li contenteditable="true" spellcheck="false">Hôtellerie</li><li contenteditable="true" spellcheck="false">Restauration</li><li contenteditable="true" spellcheck="false">Tourisme</li></ul></div></div>
+        </div>
+      <div class="card-grid">
+        
+      <article class="card" id="avril-idea-0" data-search="Trouve ton job d&#x27;été avant tout le monde Générer des candidatures pour les besoins saisonniers à venir en créant un sentiment d&#x27;avance sur les autres candidats qui attendront juin pour chercher. ☀️ Les recrutements d&#x27;été ont déjà commencé !
+
+Serveur·euse, préparateur·rice de commandes, employé·e polyvalent·e, agent de production...
+
+Les meilleures opportunités se préparent en avril, pas en juillet.
+
+Passez nous rencontrer en agence. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Trouve ton job d&#x27;été avant tout le monde</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Générer des candidatures pour les besoins saisonniers à venir en créant un sentiment d&#x27;avance sur les autres candidats qui attendront juin pour chercher.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span><span class="chip chip-net">Story</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">☀️ Les recrutements d&#x27;été ont déjà commencé !
+
+Serveur·euse, préparateur·rice de commandes, employé·e polyvalent·e, agent de production...
+
+Les meilleures opportunités se préparent en avril, pas en juillet.
+
+Passez nous rencontrer en agence.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ajouter un lien direct vers les offres saisonnières du moment plutôt qu&#x27;un simple appel à venir en agence, pour réduire les frictions de candidature.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Hôtellerie · Restauration · Campings</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme · Commerce · Restauration</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">Logistique · Commerce</span></div></div>
+      </article>
+      <article class="card" id="avril-idea-1" data-search="Étudiants, pensez à votre été maintenant Toucher les étudiants et jeunes actifs en pleine période de révisions, en leur rappelant qu&#x27;un job d&#x27;été bien choisi est aussi une première ligne valorisable sur un CV. 📚 Les examens approchent mais avez-vous déjà trouvé votre job d&#x27;été ?
+
+Temporis recrute actuellement pour des missions :
+✅ Restauration
+✅ Commerce
+✅ Industrie
+✅ Logistique
+✅ Accueil
+
+Un job d&#x27;été, c&#x27;est aussi une première expérience à valoriser sur son CV. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Étudiants, pensez à votre été maintenant</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Toucher les étudiants et jeunes actifs en pleine période de révisions, en leur rappelant qu&#x27;un job d&#x27;été bien choisi est aussi une première ligne valorisable sur un CV.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📚 Les examens approchent mais avez-vous déjà trouvé votre job d&#x27;été ?
+
+Temporis recrute actuellement pour des missions :
+✅ Restauration
+✅ Commerce
+✅ Industrie
+✅ Logistique
+✅ Accueil
+
+Un job d&#x27;été, c&#x27;est aussi une première expérience à valoriser sur son CV.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Cibler la diffusion sur les horaires de fin de journée / soirée, moments où les étudiants sont le plus actifs sur les réseaux.</div>
+        
+      </article>
+      <article class="card card-journee" id="avril-idea-2" data-search="Les idées reçues sur l&#x27;intérim Lever les freins des candidats sur l&#x27;intérim en s&#x27;appuyant sur le ton humoristique du Poisson d&#x27;avril pour déconstruire trois idées reçues courantes. 🎣 Version Poisson d&#x27;avril.
+
+❌ &quot;L&#x27;intérim ne mène jamais au CDI.&quot;
+❌ &quot;On change d&#x27;entreprise toutes les semaines.&quot;
+❌ &quot;On ne progresse pas en intérim.&quot;
+✅ Faux !
+
+(mettre en avant un exemple réel de candidat ayant évolué grâce à l&#x27;intérim) 🐟 Poisson d&#x27;avril — 1er avril (tradition populaire)">
+        <div class="journee-badge">🌍 🐟 Poisson d&#x27;avril — 1er avril (tradition populaire)</div>
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les idées reçues sur l&#x27;intérim</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Lever les freins des candidats sur l&#x27;intérim en s&#x27;appuyant sur le ton humoristique du Poisson d&#x27;avril pour déconstruire trois idées reçues courantes.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">TikTok</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎣 Version Poisson d&#x27;avril.
+
+❌ &quot;L&#x27;intérim ne mène jamais au CDI.&quot;
+❌ &quot;On change d&#x27;entreprise toutes les semaines.&quot;
+❌ &quot;On ne progresse pas en intérim.&quot;
+✅ Faux !
+
+(mettre en avant un exemple réel de candidat ayant évolué grâce à l&#x27;intérim)</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Le 1er avril est un excellent moment pour ce type de contenu &quot;vrai/faux&quot; car l&#x27;audience s&#x27;attend à de l&#x27;humour et pardonne un ton plus léger que d&#x27;habitude.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-3" data-search="Les métiers qui recrutent ce printemps Attirer des candidatures sur les métiers en tension du moment, en profitant du regain d&#x27;activité du printemps dans plusieurs secteurs du territoire. 🌸 Le printemps est là et les recrutements repartent.
+
+Nous recherchons actuellement :
+✅ Maçons
+✅ Caristes
+✅ Conducteurs SPL
+✅ Agents de production
+✅ Employés hôteliers
+
+Postulez dès maintenant ! ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les métiers qui recrutent ce printemps</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Attirer des candidatures sur les métiers en tension du moment, en profitant du regain d&#x27;activité du printemps dans plusieurs secteurs du territoire.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🌸 Le printemps est là et les recrutements repartent.
+
+Nous recherchons actuellement :
+✅ Maçons
+✅ Caristes
+✅ Conducteurs SPL
+✅ Agents de production
+✅ Employés hôteliers
+
+Postulez dès maintenant !</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Actualiser la liste des métiers chaque mois avec les postes réellement ouverts pour éviter que les candidats ne postulent sur des offres déjà pourvues.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">BTP · Transport</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Production · Agroalimentaire</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie · Logistique</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme</span></div></div>
+      </article>
+      <article class="card" id="avril-idea-4" data-search="Pourquoi recruter dès maintenant pour l&#x27;été ? Sensibiliser les entreprises à l&#x27;anticipation en expliquant concrètement les bénéfices d&#x27;un recrutement préparé en amont plutôt que dans l&#x27;urgence. ☀️ Les entreprises qui recrutent le mieux pendant l&#x27;été sont celles qui anticipent dès le printemps.
+
+Pourquoi ?
+
+✅ Plus de candidats disponibles
+✅ Davantage de choix
+✅ Intégrations réussies
+✅ Moins de stress à l&#x27;approche de la saison ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Pourquoi recruter dès maintenant pour l&#x27;été ?</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Sensibiliser les entreprises à l&#x27;anticipation en expliquant concrètement les bénéfices d&#x27;un recrutement préparé en amont plutôt que dans l&#x27;urgence.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">☀️ Les entreprises qui recrutent le mieux pendant l&#x27;été sont celles qui anticipent dès le printemps.
+
+Pourquoi ?
+
+✅ Plus de candidats disponibles
+✅ Davantage de choix
+✅ Intégrations réussies
+✅ Moins de stress à l&#x27;approche de la saison</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Proposer en commentaire ou en message privé un rendez-vous de cadrage des besoins été, pour transformer la lecture du post en prise de contact commerciale.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-5" data-search="Rencontre avec une entreprise qui prépare sa saison Valoriser les partenariats locaux en donnant la parole à une entreprise cliente sur sa préparation de la saison estivale, pour humaniser la relation B2B. 📸 Photo devant l&#x27;entreprise.
+
+Merci à l&#x27;entreprise XXX pour son accueil.
+
+Nous avons échangé sur les recrutements à venir et les besoins liés à la saison estivale.
+
+Une belle collaboration locale au service de l&#x27;emploi. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Rencontre avec une entreprise qui prépare sa saison</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les partenariats locaux en donnant la parole à une entreprise cliente sur sa préparation de la saison estivale, pour humaniser la relation B2B.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Photo devant l&#x27;entreprise.
+
+Merci à l&#x27;entreprise XXX pour son accueil.
+
+Nous avons échangé sur les recrutements à venir et les besoins liés à la saison estivale.
+
+Une belle collaboration locale au service de l&#x27;emploi.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Taguer l&#x27;entreprise partenaire sur les réseaux : elle relaiera probablement le post auprès de sa propre communauté, doublant la portée organique.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-6" data-search="Secteurs sous tension : qui recrute aujourd&#x27;hui ? Positionner Temporis comme expert emploi local en donnant une photographie claire des secteurs qui peinent le plus à recruter sur le territoire. 📈 Sur notre territoire, les besoins augmentent particulièrement dans :
+
+✅ Le BTP
+✅ L&#x27;industrie
+✅ Le transport
+✅ L&#x27;hôtellerie-restauration
+✅ La logistique
+
+Notre équipe accompagne les entreprises dans leurs recrutements. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 7</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Secteurs sous tension : qui recrute aujourd&#x27;hui ?</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Positionner Temporis comme expert emploi local en donnant une photographie claire des secteurs qui peinent le plus à recruter sur le territoire.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📈 Sur notre territoire, les besoins augmentent particulièrement dans :
+
+✅ Le BTP
+✅ L&#x27;industrie
+✅ Le transport
+✅ L&#x27;hôtellerie-restauration
+✅ La logistique
+
+Notre équipe accompagne les entreprises dans leurs recrutements.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce type de post &quot;état des lieux&quot; fonctionne bien en version trimestrielle : envisager de le republier en juillet et en octobre avec des données actualisées.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-7" data-search="Les acteurs locaux préparent la saison Montrer l&#x27;ancrage territorial de l&#x27;agence en rappelant que derrière chaque saison réussie se cachent des dizaines d&#x27;entreprises locales qui recrutent activement. Derrière chaque saison réussie se cachent des dizaines d&#x27;entreprises qui recrutent aujourd&#x27;hui.
+
+Hôteliers, restaurateurs, industriels, commerçants...
+
+Notre équipe est mobilisée pour accompagner les besoins du territoire. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 8</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les acteurs locaux préparent la saison</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Montrer l&#x27;ancrage territorial de l&#x27;agence en rappelant que derrière chaque saison réussie se cachent des dizaines d&#x27;entreprises locales qui recrutent activement.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Derrière chaque saison réussie se cachent des dizaines d&#x27;entreprises qui recrutent aujourd&#x27;hui.
+
+Hôteliers, restaurateurs, industriels, commerçants...
+
+Notre équipe est mobilisée pour accompagner les besoins du territoire.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Décliner ce post par agence avec un visuel adapté à chaque bassin d&#x27;emploi plutôt qu&#x27;un message générique unique.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Très fort sur le tourisme</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Tourisme + restauration</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">Commerce + logistique</span></div></div>
+      </article>
+      <article class="card" id="avril-idea-8" data-search="Dans les coulisses d&#x27;un recrutement Humaniser l&#x27;agence en montrant les différentes étapes concrètes d&#x27;un recrutement, de la réception du CV à la proposition de mission. 🎥 Vidéo courte : réception d&#x27;un CV / entretien / appel entreprise / proposition de mission
+
+Un recrutement, ce sont avant tout des rencontres et de l&#x27;accompagnement. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 9</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Dans les coulisses d&#x27;un recrutement</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Humaniser l&#x27;agence en montrant les différentes étapes concrètes d&#x27;un recrutement, de la réception du CV à la proposition de mission.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎥 Vidéo courte : réception d&#x27;un CV / entretien / appel entreprise / proposition de mission
+
+Un recrutement, ce sont avant tout des rencontres et de l&#x27;accompagnement.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce format &quot;behind the scenes&quot; fonctionne particulièrement bien pour recruter... des futurs collaborateurs internes à l&#x27;agence, en plus des candidats intérimaires.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-9" data-search="Le conseil du recruteur Créer de la proximité avec l&#x27;audience en donnant un conseil pratique et actionnable, à la manière d&#x27;un recruteur qui parle directement aux candidats. 🎤 Face caméra :
+
+&quot;Si vous cherchez un job d&#x27;été, n&#x27;attendez pas le mois de juin. Les entreprises recrutent déjà.&quot; ">
+        
+        <div class="card-head">
+          <div class="card-icon">👥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 10</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Le conseil du recruteur</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer de la proximité avec l&#x27;audience en donnant un conseil pratique et actionnable, à la manière d&#x27;un recruteur qui parle directement aux candidats.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎤 Face caméra :
+
+&quot;Si vous cherchez un job d&#x27;été, n&#x27;attendez pas le mois de juin. Les entreprises recrutent déjà.&quot;</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Varier les recruteurs qui interviennent face caméra d&#x27;un mois sur l&#x27;autre pour donner plusieurs visages humains à l&#x27;agence.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-10" data-search="Le chiffre du mois Valoriser l&#x27;activité de l&#x27;agence sur le mois écoulé, dans la continuité de la série mensuelle de bilans chiffrés. 📊 En avril :
+✅ 42 missions pourvues
+✅ 11 CDI signés
+✅ 15 entreprises accompagnées
+✅ 110 candidats rencontrés
+
+Merci pour votre confiance. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📊</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 11</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Le chiffre du mois</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser l&#x27;activité de l&#x27;agence sur le mois écoulé, dans la continuité de la série mensuelle de bilans chiffrés.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📊 En avril :
+✅ 42 missions pourvues
+✅ 11 CDI signés
+✅ 15 entreprises accompagnées
+✅ 110 candidats rencontrés
+
+Merci pour votre confiance.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Comparer le chiffre du mois à celui de l&#x27;année précédente (&quot;+15% de missions pourvues vs avril dernier&quot;) quand la tendance est positive : c&#x27;est un argument commercial fort.</div>
+        
+      </article>
+      <article class="card card-journee" id="avril-idea-11" data-search="Journée mondiale de la sécurité et de la santé au travail — 28 avril S&#x27;associer à cette journée portée par l&#x27;Organisation internationale du travail pour rappeler l&#x27;engagement de Temporis sur la sécurité des intérimaires en mission, sujet particulièrement sensible en BTP et en industrie. 🦺 28 avril, Journée mondiale de la sécurité et de la santé au travail (OIT).
+
+Chez Temporis, la sécurité de nos intérimaires en mission est une priorité de chaque instant : équipements, formations, accompagnement sur site.
+
+Un recrutement réussi est aussi un recrutement sécurisé. 🦺 Journée mondiale de la sécurité et de la santé au travail — 28 avril (OIT)">
+        <div class="journee-badge">🌍 🦺 Journée mondiale de la sécurité et de la santé au travail — 28 avril (OIT)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 12</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée mondiale de la sécurité et de la santé au travail — 28 avril</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée portée par l&#x27;Organisation internationale du travail pour rappeler l&#x27;engagement de Temporis sur la sécurité des intérimaires en mission, sujet particulièrement sensible en BTP et en industrie.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🦺 28 avril, Journée mondiale de la sécurité et de la santé au travail (OIT).
+
+Chez Temporis, la sécurité de nos intérimaires en mission est une priorité de chaque instant : équipements, formations, accompagnement sur site.
+
+Un recrutement réussi est aussi un recrutement sécurisé.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Profiter de cette journée pour rappeler concrètement les dispositifs de prévention et de formation sécurité proposés par l&#x27;agence à ses intérimaires.</div>
+        
+      </article>
+      <article class="card" id="avril-idea-12" data-search="Idées Reels / TikTok du mois Créer du contenu tendance autour de la recherche de job d&#x27;été, avec des formats rapides et humoristiques adaptés aux codes des réseaux vidéo courts. Trend 1 — &quot;Quand tu attends juin pour chercher un job d&#x27;été&quot; : personne stressée puis ✅ candidat venu en avril = emploi trouvé.
+
+Trend 2 — Avant/Après entretien : 😬 Stress → 😎 Mission trouvée.
+
+Trend 3 — Le recruteur répond : faut-il de l&#x27;expérience ? Comment s&#x27;inscrire ? Combien de temps dure une mission ? ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée Reels</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Idées Reels / TikTok du mois</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer du contenu tendance autour de la recherche de job d&#x27;été, avec des formats rapides et humoristiques adaptés aux codes des réseaux vidéo courts.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span><span class="chip chip-net">TikTok</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Trend 1 — &quot;Quand tu attends juin pour chercher un job d&#x27;été&quot; : personne stressée puis ✅ candidat venu en avril = emploi trouvé.
+
+Trend 2 — Avant/Après entretien : 😬 Stress → 😎 Mission trouvée.
+
+Trend 3 — Le recruteur répond : faut-il de l&#x27;expérience ? Comment s&#x27;inscrire ? Combien de temps dure une mission ?</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Répondre aux vraies questions posées en commentaire les mois précédents : cela garantit un contenu qui répond à un besoin réel de l&#x27;audience.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-mai" data-month="mai">
+      <div class="month-header">
+        <div class="month-number">05</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Mai</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Fierté du travail &amp; marque employeur</div>
+          <span class="month-count">6 idées · 2 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">1er mai — Fête du Travail</span><span class="pill" contenteditable="true" spellcheck="false">20 mai — Journée internationale des ressources humaines (EAPM)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card card-journee" id="mai-idea-0" data-search="Fier de mon métier Valoriser les intérimaires et les métiers du territoire à l&#x27;occasion de la Fête du Travail, en rappelant que ce sont eux qui font tourner les entreprises locales au quotidien. 📸 Photo d&#x27;un salarié en poste.
+
+👷 &quot;J&#x27;aime voir le résultat concret de mon travail chaque jour.&quot;
+
+À l&#x27;occasion de la Fête du Travail, nous mettons en lumière celles et ceux qui font vivre nos entreprises locales. 🌍 Fête du Travail — 1er mai">
+        <div class="journee-badge">🌍 🌍 Fête du Travail — 1er mai</div>
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Fier de mon métier</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les intérimaires et les métiers du territoire à l&#x27;occasion de la Fête du Travail, en rappelant que ce sont eux qui font tourner les entreprises locales au quotidien.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Photo d&#x27;un salarié en poste.
+
+👷 &quot;J&#x27;aime voir le résultat concret de mon travail chaque jour.&quot;
+
+À l&#x27;occasion de la Fête du Travail, nous mettons en lumière celles et ceux qui font vivre nos entreprises locales.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Publier la veille du 1er mai en fin d&#x27;après-midi pour capter l&#x27;audience avant le jour férié, où l&#x27;engagement réseaux baisse habituellement.</div>
+        
+      </article>
+      <article class="card" id="mai-idea-1" data-search="Les métiers indispensables de notre territoire Mettre en avant les secteurs qui recrutent en remerciant collectivement les professionnels qui font tourner l&#x27;économie locale au quotidien. Qui fait tourner notre territoire au quotidien ?
+
+✅ Chauffeurs
+✅ Caristes
+✅ Maçons
+✅ Agents de production
+✅ Serveurs
+
+Aujourd&#x27;hui, merci à tous ces professionnels. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les métiers indispensables de notre territoire</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Mettre en avant les secteurs qui recrutent en remerciant collectivement les professionnels qui font tourner l&#x27;économie locale au quotidien.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">Instagram</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Qui fait tourner notre territoire au quotidien ?
+
+✅ Chauffeurs
+✅ Caristes
+✅ Maçons
+✅ Agents de production
+✅ Serveurs
+
+Aujourd&#x27;hui, merci à tous ces professionnels.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Décliner ce message en story avec un sondage &quot;Quel est ton métier ?&quot; pour engager directement les abonnés.</div>
+        
+      </article>
+      <article class="card" id="mai-idea-2" data-search="QVCT : ce qui attire les talents aujourd&#x27;hui Apporter de l&#x27;expertise RH aux entreprises clientes en rappelant que la qualité de vie au travail est devenue un critère de choix aussi important que le salaire pour attirer les candidats. Le salaire reste important, mais les candidats recherchent aussi :
+
+✅ Une bonne ambiance
+✅ Du respect
+✅ De l&#x27;équilibre
+✅ Du sens ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">QVCT : ce qui attire les talents aujourd&#x27;hui</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Apporter de l&#x27;expertise RH aux entreprises clientes en rappelant que la qualité de vie au travail est devenue un critère de choix aussi important que le salaire pour attirer les candidats.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Le salaire reste important, mais les candidats recherchent aussi :
+
+✅ Une bonne ambiance
+✅ Du respect
+✅ De l&#x27;équilibre
+✅ Du sens</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce post gagne à être publié juste avant le 20 mai (Journée internationale des RH) pour préparer le terrain éditorial de la semaine.</div>
+        
+      </article>
+      <article class="card" id="mai-idea-3" data-search="Une entreprise où il fait bon travailler Valoriser une entreprise cliente en donnant la parole à son dirigeant ou sa RH sur sa vision du management et du bien-être au travail. Interview du dirigeant ou de la RH :
+
+&quot;Nos collaborateurs sont notre première richesse.&quot; ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Une entreprise où il fait bon travailler</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser une entreprise cliente en donnant la parole à son dirigeant ou sa RH sur sa vision du management et du bien-être au travail.</div>
+        <div class="chiprow"><span class="chip chip-net">Facebook</span><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Interview du dirigeant ou de la RH :
+
+&quot;Nos collaborateurs sont notre première richesse.&quot;</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Filmer une courte vidéo verbatim (30 secondes) plutôt qu&#x27;une simple citation écrite : la parole incarnée est plus crédible qu&#x27;un texte.</div>
+        
+      </article>
+      <article class="card" id="mai-idea-4" data-search="Ce que j&#x27;aime dans mon métier Créer du contenu humain et positif en donnant la parole à plusieurs collaborateurs sur ce qu&#x27;ils apprécient dans leur métier au quotidien. Une succession de collaborateurs répondant :
+
+&quot;Ce que j&#x27;aime dans mon métier, c&#x27;est...&quot; ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Ce que j&#x27;aime dans mon métier</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer du contenu humain et positif en donnant la parole à plusieurs collaborateurs sur ce qu&#x27;ils apprécient dans leur métier au quotidien.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Une succession de collaborateurs répondant :
+
+&quot;Ce que j&#x27;aime dans mon métier, c&#x27;est...&quot;</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Varier volontairement les métiers et les profils (âge, ancienneté, secteur) pour montrer la diversité des parcours accompagnés par l&#x27;agence.</div>
+        
+      </article>
+      <article class="card card-journee" id="mai-idea-5" data-search="Journée internationale des ressources humaines — 20 mai Célébrer le métier de recruteur et rendre hommage à l&#x27;équipe RH de l&#x27;agence, à l&#x27;occasion de cette journée portée par l&#x27;Association européenne pour la gestion des personnes (EAPM) et largement relayée en France par les réseaux RH professionnels. 🤝 20 mai, Journée internationale des ressources humaines.
+
+Aujourd&#x27;hui, on met en lumière celles et ceux qui, chaque jour, connectent les candidats aux entreprises : notre équipe !
+
+Merci pour votre engagement et votre écoute au quotidien. 🤝 Journée internationale des ressources humaines — 20 mai (EAPM)">
+        <div class="journee-badge">🌍 🤝 Journée internationale des ressources humaines — 20 mai (EAPM)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée internationale des ressources humaines — 20 mai</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Célébrer le métier de recruteur et rendre hommage à l&#x27;équipe RH de l&#x27;agence, à l&#x27;occasion de cette journée portée par l&#x27;Association européenne pour la gestion des personnes (EAPM) et largement relayée en France par les réseaux RH professionnels.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🤝 20 mai, Journée internationale des ressources humaines.
+
+Aujourd&#x27;hui, on met en lumière celles et ceux qui, chaque jour, connectent les candidats aux entreprises : notre équipe !
+
+Merci pour votre engagement et votre écoute au quotidien.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">En profiter pour présenter en photo toute l&#x27;équipe de l&#x27;agence : c&#x27;est l&#x27;occasion idéale pour un post &quot;visages&quot; qui humanise la marque.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-juin" data-month="juin">
+      <div class="month-header">
+        <div class="month-number">06</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Juin</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Jobs d&#x27;été &amp; première expérience</div>
+          <span class="month-count">5 idées</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">Fin des études</span><span class="pill" contenteditable="true" spellcheck="false">Examens</span><span class="pill" contenteditable="true" spellcheck="false">Début saison estivale</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="juin-idea-0" data-search="Ton job d&#x27;été est peut-être ici Recruter massivement sur les besoins saisonniers en touchant un public large et disponible immédiatement pour l&#x27;été. ☀️ Tu cherches un job pour cet été ?
+
+Nous recrutons :
+✅ Serveurs
+✅ Employés polyvalents
+✅ Agents de production
+✅ Préparateurs de commandes
+✅ Manutentionnaires ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Ton job d&#x27;été est peut-être ici</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Recruter massivement sur les besoins saisonniers en touchant un public large et disponible immédiatement pour l&#x27;été.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">☀️ Tu cherches un job pour cet été ?
+
+Nous recrutons :
+✅ Serveurs
+✅ Employés polyvalents
+✅ Agents de production
+✅ Préparateurs de commandes
+✅ Manutentionnaires</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Renouveler ce post toutes les deux semaines en juin avec les offres réellement disponibles pour maintenir la visibilité tout au long du mois.</div>
+        
+      </article>
+      <article class="card" id="juin-idea-1" data-search="Premier emploi, premiers conseils Toucher étudiants et jeunes actifs en leur donnant des conseils concrets et bienveillants pour réussir leurs premiers pas en entreprise. 🎓 5 conseils avant votre premier emploi :
+
+1. Arriver en avance
+2. Poser des questions
+3. Être curieux
+4. Respecter les consignes
+5. Garder le sourire ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Premier emploi, premiers conseils</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Toucher étudiants et jeunes actifs en leur donnant des conseils concrets et bienveillants pour réussir leurs premiers pas en entreprise.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎓 5 conseils avant votre premier emploi :
+
+1. Arriver en avance
+2. Poser des questions
+3. Être curieux
+4. Respecter les consignes
+5. Garder le sourire</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce format &quot;liste de conseils&quot; fonctionne très bien en carrousel Instagram, une idée par slide, avec une accroche forte sur la première image.</div>
+        
+      </article>
+      <article class="card" id="juin-idea-2" data-search="Comment réussir son recrutement saisonnier ? Développer la cible entreprise en partageant une méthode simple pour préparer un recrutement saisonnier efficace, plusieurs semaines à l&#x27;avance. Les meilleurs recrutements estivaux sont ceux préparés plusieurs semaines à l&#x27;avance. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Comment réussir son recrutement saisonnier ?</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Développer la cible entreprise en partageant une méthode simple pour préparer un recrutement saisonnier efficace, plusieurs semaines à l&#x27;avance.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Les meilleurs recrutements estivaux sont ceux préparés plusieurs semaines à l&#x27;avance.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Développer ce post en mini-guide avec 3-4 étapes concrètes (anticiper, diffuser, présélectionner, intégrer) pour en faire un contenu à forte valeur ajoutée.</div>
+        
+      </article>
+      <article class="card" id="juin-idea-3" data-search="Les acteurs de l&#x27;été recrutent Mettre en avant les clients locaux qui recrutent pour la saison, en valorisant les secteurs phares de chaque agence.  ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les acteurs de l&#x27;été recrutent</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Mettre en avant les clients locaux qui recrutent pour la saison, en valorisant les secteurs phares de chaque agence.</div>
+        
+        
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ajouter le nombre de postes disponibles par secteur si l&#x27;information est communicable : cela donne une impression de dynamisme et d&#x27;urgence positive.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">Hôtels · Campings</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">Restaurants · Tourisme</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">Commerce · Logistique</span></div></div>
+      </article>
+      <article class="card" id="juin-idea-4" data-search="Une journée d&#x27;un saisonnier Créer du contenu immersif et humain en suivant le quotidien d&#x27;un salarié saisonnier sur sa mission. Vidéo immersive suivant un saisonnier tout au long de sa journée de mission. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Une journée d&#x27;un saisonnier</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer du contenu immersif et humain en suivant le quotidien d&#x27;un salarié saisonnier sur sa mission.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Vidéo immersive suivant un saisonnier tout au long de sa journée de mission.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Privilégier un format vlog à la première personne (caméra à hauteur d&#x27;épaule ou smartphone) pour un rendu plus authentique qu&#x27;une vidéo institutionnelle.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-juillet" data-month="juillet">
+      <div class="month-header">
+        <div class="month-number">07</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Juillet</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Emploi, territoire &amp; compétences des jeunes</div>
+          <span class="month-count">5 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">15 juillet — Journée mondiale des compétences des jeunes (ONU)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="juillet-idea-0" data-search="Nos saisonniers à l&#x27;honneur Valoriser les candidats en poste durant l&#x27;été, pour montrer que l&#x27;agence suit et accompagne ses intérimaires même une fois la mission commencée. 📸 Portrait.
+
+Lucas travaille tout l&#x27;été dans une entreprise partenaire.
+
+Merci pour son engagement ! ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Nos saisonniers à l&#x27;honneur</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les candidats en poste durant l&#x27;été, pour montrer que l&#x27;agence suit et accompagne ses intérimaires même une fois la mission commencée.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📸 Portrait.
+
+Lucas travaille tout l&#x27;été dans une entreprise partenaire.
+
+Merci pour son engagement !</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Profiter de la visite terrain de suivi de mission pour prendre la photo directement sur le lieu de travail plutôt qu&#x27;en agence.</div>
+        
+      </article>
+      <article class="card" id="juillet-idea-1" data-search="Les événements qui font vivre notre territoire Ancrer l&#x27;agence dans la vie locale en rappelant que les grands événements estivaux reposent sur des professionnels qui travaillent en coulisses. Derrière chaque grand événement, il y a des professionnels qui travaillent dans l&#x27;ombre. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les événements qui font vivre notre territoire</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Ancrer l&#x27;agence dans la vie locale en rappelant que les grands événements estivaux reposent sur des professionnels qui travaillent en coulisses.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Derrière chaque grand événement, il y a des professionnels qui travaillent dans l&#x27;ombre.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Si des intérimaires Temporis travaillent effectivement sur ces événements (sécurité, logistique, restauration), le mentionner explicitement renforce la crédibilité du message.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">🎵 Lovely Brive Festival</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Souillac</span><span class="adapt-items" contenteditable="true" spellcheck="false">🎷 Souillac en Jazz</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">🎭 Festival des Jeux du Théâtre</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">🌙 Marchés nocturnes</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">☀️ Animations estivales</span></div></div>
+      </article>
+      <article class="card" id="juillet-idea-2" data-search="Gérer les congés d&#x27;été Parler recrutement en abordant un vrai sujet de préoccupation des entreprises : comment maintenir l&#x27;activité pendant les périodes de congés d&#x27;été. Comment maintenir son activité pendant les congés ?
+
+Anticipation et recrutement temporaire sont souvent les clés. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Gérer les congés d&#x27;été</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Parler recrutement en abordant un vrai sujet de préoccupation des entreprises : comment maintenir l&#x27;activité pendant les périodes de congés d&#x27;été.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Comment maintenir son activité pendant les congés ?
+
+Anticipation et recrutement temporaire sont souvent les clés.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Proposer en fin de post un rendez-vous rapide pour évaluer les besoins de remplacement estival de l&#x27;entreprise cliente.</div>
+        
+      </article>
+      <article class="card" id="juillet-idea-3" data-search="Les coulisses de l&#x27;été Humaniser l&#x27;agence en montrant les coulisses de l&#x27;activité estivale : recrutement, candidatures, terrain. Vidéo : recrutement / candidatures / terrain ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les coulisses de l&#x27;été</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Humaniser l&#x27;agence en montrant les coulisses de l&#x27;activité estivale : recrutement, candidatures, terrain.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Vidéo : recrutement / candidatures / terrain</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Un format &quot;une semaine dans la vie de l&#x27;agence&quot; en montage rapide fonctionne bien en pleine période estivale, plus légère en actualité.</div>
+        
+      </article>
+      <article class="card card-journee" id="juillet-idea-4" data-search="Journée mondiale des compétences des jeunes — 15 juillet S&#x27;associer à cette journée proclamée par l&#x27;Assemblée générale des Nations Unies en 2014 pour rappeler l&#x27;importance de l&#x27;insertion professionnelle des jeunes, un public central pour les missions saisonnières et les premières expériences en intérim. 🎓 15 juillet, Journée mondiale des compétences des jeunes (ONU).
+
+Chaque année, nous accompagnons des jeunes vers leur premier emploi, leur premier CDI, leur première vraie expérience professionnelle.
+
+Donner sa chance aux jeunes, c&#x27;est investir dans l&#x27;avenir du territoire. 🎓 Journée mondiale des compétences des jeunes — 15 juillet (ONU)">
+        <div class="journee-badge">🌍 🎓 Journée mondiale des compétences des jeunes — 15 juillet (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée mondiale des compétences des jeunes — 15 juillet</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée proclamée par l&#x27;Assemblée générale des Nations Unies en 2014 pour rappeler l&#x27;importance de l&#x27;insertion professionnelle des jeunes, un public central pour les missions saisonnières et les premières expériences en intérim.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎓 15 juillet, Journée mondiale des compétences des jeunes (ONU).
+
+Chaque année, nous accompagnons des jeunes vers leur premier emploi, leur premier CDI, leur première vraie expérience professionnelle.
+
+Donner sa chance aux jeunes, c&#x27;est investir dans l&#x27;avenir du territoire.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Mettre en avant un jeune candidat accompagné avec succès cette année : le témoignage direct est plus fort que le message institutionnel seul.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-ao-t" data-month="ao-t">
+      <div class="month-header">
+        <div class="month-number">08</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Août</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Préparer la rentrée &amp; jeunesse</div>
+          <span class="month-count">5 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">12 août — Journée internationale de la jeunesse (ONU)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="ao-t-idea-0" data-search="Et après l&#x27;été ? Conserver les saisonniers en leur proposant dès maintenant de nouvelles opportunités pour la rentrée, plutôt que de les laisser partir sans perspective. Votre mission d&#x27;été touche à sa fin ?
+
+De nouvelles opportunités vous attendent déjà pour septembre. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Et après l&#x27;été ?</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Conserver les saisonniers en leur proposant dès maintenant de nouvelles opportunités pour la rentrée, plutôt que de les laisser partir sans perspective.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Votre mission d&#x27;été touche à sa fin ?
+
+De nouvelles opportunités vous attendent déjà pour septembre.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Contacter directement par téléphone ou SMS les meilleurs profils saisonniers de l&#x27;été avant même de publier ce post : le contenu vient alors en appui d&#x27;une démarche déjà engagée.</div>
+        
+      </article>
+      <article class="card" id="ao-t-idea-1" data-search="Mon objectif de rentrée Créer de l&#x27;engagement en interrogeant l&#x27;audience sur ses ambitions professionnelles pour la rentrée de septembre, dans la continuité du format de janvier. Septembre approche : quel est votre objectif professionnel ? ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Mon objectif de rentrée</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer de l&#x27;engagement en interrogeant l&#x27;audience sur ses ambitions professionnelles pour la rentrée de septembre, dans la continuité du format de janvier.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Septembre approche : quel est votre objectif professionnel ?</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Réutiliser le même format de sondage qu&#x27;en janvier : la répétition crée une habitude reconnaissable pour l&#x27;audience à chaque rentrée (scolaire et professionnelle).</div>
+        
+      </article>
+      <article class="card" id="ao-t-idea-2" data-search="Anticiper ses recrutements d&#x27;automne Prospecter auprès des entreprises en leur rappelant que préparer septembre dès août donne une longueur d&#x27;avance sur la concurrence. Les entreprises qui préparent septembre dès août prennent une longueur d&#x27;avance. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Anticiper ses recrutements d&#x27;automne</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Prospecter auprès des entreprises en leur rappelant que préparer septembre dès août donne une longueur d&#x27;avance sur la concurrence.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Les entreprises qui préparent septembre dès août prennent une longueur d&#x27;avance.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce message est plus efficace envoyé aussi en message privé LinkedIn aux contacts entreprises clés, en complément de la publication publique.</div>
+        
+      </article>
+      <article class="card" id="ao-t-idea-3" data-search="Les offres de la rentrée arrivent Générer de l&#x27;attente et des candidatures en teasant les prochaines offres de rentrée avant même leur publication officielle. Format Reel rapide annonçant les prochaines offres de rentrée. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les offres de la rentrée arrivent</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Générer de l&#x27;attente et des candidatures en teasant les prochaines offres de rentrée avant même leur publication officielle.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Format Reel rapide annonçant les prochaines offres de rentrée.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Terminer la vidéo par un appel clair à s&#x27;abonner ou activer les notifications pour ne pas rater les offres à venir.</div>
+        
+      </article>
+      <article class="card card-journee" id="ao-t-idea-4" data-search="Journée internationale de la jeunesse — 12 août S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de Temporis auprès des jeunes candidats, souvent en recherche de leur première expérience professionnelle durable après les jobs d&#x27;été. 🌟 12 août, Journée internationale de la jeunesse.
+
+À tous les jeunes qui cherchent leur place sur le marché du travail : nous sommes là pour vous accompagner, de la première mission au premier CDI. 🌟 Journée internationale de la jeunesse — 12 août (ONU)">
+        <div class="journee-badge">🌍 🌟 Journée internationale de la jeunesse — 12 août (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée internationale de la jeunesse — 12 août</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de Temporis auprès des jeunes candidats, souvent en recherche de leur première expérience professionnelle durable après les jobs d&#x27;été.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🌟 12 août, Journée internationale de la jeunesse.
+
+À tous les jeunes qui cherchent leur place sur le marché du travail : nous sommes là pour vous accompagner, de la première mission au premier CDI.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Profiter de cette journée pour rappeler les dispositifs spécifiques d&#x27;accompagnement des jeunes candidats de l&#x27;agence (aide au logement, mobilité, formation).</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-septembre" data-month="septembre">
+      <div class="month-header">
+        <div class="month-number">09</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Septembre</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">La rentrée de l&#x27;emploi &amp; égalité salariale</div>
+          <span class="month-count">5 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">Rentrée scolaire</span><span class="pill" contenteditable="true" spellcheck="false">Forums emploi</span><span class="pill" contenteditable="true" spellcheck="false">18 septembre — Journée internationale de l&#x27;égalité de rémunération (ONU)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="septembre-idea-0" data-search="Nouvelle rentrée, nouvelle opportunité Générer des candidatures en associant la dynamique de la rentrée scolaire à l&#x27;idée d&#x27;un nouveau départ professionnel possible pour tous. 📚 Nouvelle rentrée. Pourquoi pas un nouveau départ professionnel ? ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Nouvelle rentrée, nouvelle opportunité</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Générer des candidatures en associant la dynamique de la rentrée scolaire à l&#x27;idée d&#x27;un nouveau départ professionnel possible pour tous.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📚 Nouvelle rentrée. Pourquoi pas un nouveau départ professionnel ?</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce message court fonctionne bien accompagné d&#x27;un visuel simple façon &quot;cahier/rentrée&quot;, cohérent avec l&#x27;imagerie de la période.</div>
+        
+      </article>
+      <article class="card" id="septembre-idea-1" data-search="Se former pour évoluer Valoriser l&#x27;évolution professionnelle en montrant qu&#x27;une formation, même courte, peut ouvrir la voie à une évolution de poste ou de métier. Portrait d&#x27;un candidat ayant développé ses compétences grâce à une mission ou une formation. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Se former pour évoluer</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser l&#x27;évolution professionnelle en montrant qu&#x27;une formation, même courte, peut ouvrir la voie à une évolution de poste ou de métier.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Portrait d&#x27;un candidat ayant développé ses compétences grâce à une mission ou une formation.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Mentionner explicitement le dispositif de formation utilisé (CPF, formation interne, POE) pour que d&#x27;autres candidats sachent que la démarche est accessible.</div>
+        
+      </article>
+      <article class="card" id="septembre-idea-2" data-search="Les recrutements de fin d&#x27;année commencent maintenant Prospecter en direction des entreprises en rappelant que les besoins de novembre et décembre se préparent dès la rentrée de septembre. Les besoins de novembre et décembre se préparent dès aujourd&#x27;hui. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les recrutements de fin d&#x27;année commencent maintenant</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Prospecter en direction des entreprises en rappelant que les besoins de novembre et décembre se préparent dès la rentrée de septembre.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Les besoins de novembre et décembre se préparent dès aujourd&#x27;hui.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce post gagne à être accompagné d&#x27;une proposition concrète : audit gratuit des besoins RH de fin d&#x27;année, par exemple.</div>
+        
+      </article>
+      <article class="card" id="septembre-idea-3" data-search="Forums emploi Montrer la présence locale de l&#x27;agence en partageant sa participation aux forums emploi de rentrée organisés sur le territoire. Photo équipe sur un forum. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Forums emploi</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Montrer la présence locale de l&#x27;agence en partageant sa participation aux forums emploi de rentrée organisés sur le territoire.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Photo équipe sur un forum.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Publier en léger différé le jour même du forum (stories en direct + post récapitulatif le lendemain) pour maximiser la visibilité de l&#x27;événement.</div>
+        
+      </article>
+      <article class="card card-journee" id="septembre-idea-4" data-search="Journée internationale de l&#x27;égalité de rémunération — 18 septembre S&#x27;associer à cette journée instaurée par l&#x27;Assemblée générale des Nations Unies en 2019 pour rappeler l&#x27;engagement de Temporis en matière d&#x27;égalité salariale entre les femmes et les hommes, à compétences et poste équivalents. ⚖️ 18 septembre, Journée internationale de l&#x27;égalité de rémunération.
+
+À compétences égales, poste égal, salaire égal : c&#x27;est un principe simple, que nous portons dans chacune de nos missions de recrutement. ⚖️ Journée internationale de l&#x27;égalité de rémunération — 18 septembre (ONU)">
+        <div class="journee-badge">🌍 ⚖️ Journée internationale de l&#x27;égalité de rémunération — 18 septembre (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée internationale de l&#x27;égalité de rémunération — 18 septembre</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée instaurée par l&#x27;Assemblée générale des Nations Unies en 2019 pour rappeler l&#x27;engagement de Temporis en matière d&#x27;égalité salariale entre les femmes et les hommes, à compétences et poste équivalents.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">⚖️ 18 septembre, Journée internationale de l&#x27;égalité de rémunération.
+
+À compétences égales, poste égal, salaire égal : c&#x27;est un principe simple, que nous portons dans chacune de nos missions de recrutement.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Éviter les promesses chiffrées non vérifiables : rester sur un message de principe clair plutôt que sur des statistiques internes non auditées.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-octobre" data-month="octobre">
+      <div class="month-header">
+        <div class="month-number">10</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Octobre</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Industrie, sécurité et santé mentale au travail</div>
+          <span class="month-count">5 idées · 2 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">Octobre Rose</span><span class="pill" contenteditable="true" spellcheck="false">Semaine de l&#x27;Industrie</span><span class="pill" contenteditable="true" spellcheck="false">10 octobre — Journée mondiale de la santé mentale (OMS)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="octobre-idea-0" data-search="Les métiers industriels recrutent Attirer des candidats sur les métiers de l&#x27;industrie, secteur particulièrement présent sur le territoire et souvent en tension de recrutement. 🏭 Conducteur de ligne
+🏭 Cariste
+🏭 Technicien maintenance
+🏭 Agent production ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les métiers industriels recrutent</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Attirer des candidats sur les métiers de l&#x27;industrie, secteur particulièrement présent sur le territoire et souvent en tension de recrutement.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🏭 Conducteur de ligne
+🏭 Cariste
+🏭 Technicien maintenance
+🏭 Agent production</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Profiter de la Semaine de l&#x27;Industrie pour organiser une visite d&#x27;entreprise partenaire et en tirer un contenu photo/vidéo dédié.</div>
+        
+      </article>
+      <article class="card card-journee" id="octobre-idea-1" data-search="Santé au travail Sensibiliser à l&#x27;importance de la santé, en écho à Octobre Rose, en rappelant que prendre soin de sa santé fait aussi partie d&#x27;une vie professionnelle épanouie. 🎀 Octobre Rose
+
+Prendre soin de sa santé est aussi essentiel dans sa vie professionnelle. 🎀 Octobre Rose — tout le mois d&#x27;octobre">
+        <div class="journee-badge">🌍 🎀 Octobre Rose — tout le mois d&#x27;octobre</div>
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Santé au travail</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Sensibiliser à l&#x27;importance de la santé, en écho à Octobre Rose, en rappelant que prendre soin de sa santé fait aussi partie d&#x27;une vie professionnelle épanouie.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎀 Octobre Rose
+
+Prendre soin de sa santé est aussi essentiel dans sa vie professionnelle.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Relayer si possible une action locale de dépistage ou de sensibilisation organisée sur le territoire, plutôt qu&#x27;un simple message générique.</div>
+        
+      </article>
+      <article class="card" id="octobre-idea-2" data-search="Sécurité au travail Apporter de l&#x27;expertise RH en rappelant qu&#x27;un recrutement réussi passe aussi par une intégration sécurisée du nouveau salarié sur son poste. Un recrutement réussi passe aussi par une intégration sécurisée. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Sécurité au travail</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Apporter de l&#x27;expertise RH en rappelant qu&#x27;un recrutement réussi passe aussi par une intégration sécurisée du nouveau salarié sur son poste.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Un recrutement réussi passe aussi par une intégration sécurisée.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Ce message se prête bien à un lien vers les procédures d&#x27;accueil sécurité mises en place par l&#x27;agence pour ses intérimaires.</div>
+        
+      </article>
+      <article class="card" id="octobre-idea-3" data-search="Focus industrie locale Ancrer l&#x27;agence dans son territoire en valorisant les spécificités industrielles de chaque bassin d&#x27;emploi.  ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Focus industrie locale</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Ancrer l&#x27;agence dans son territoire en valorisant les spécificités industrielles de chaque bassin d&#x27;emploi.</div>
+        
+        
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Décliner ce post en plusieurs versions locales plutôt qu&#x27;un message unique, pour parler directement au bassin d&#x27;emploi de chaque agence.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Biars</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie &amp; agroalimentaire</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">Logistique &amp; industrie</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Terrasson</span><span class="adapt-items" contenteditable="true" spellcheck="false">Industrie</span></div></div>
+      </article>
+      <article class="card card-journee" id="octobre-idea-4" data-search="Journée mondiale de la santé mentale — 10 octobre S&#x27;associer à cette journée portée par l&#x27;Organisation mondiale de la santé pour aborder, avec justesse et sans excès de communication, le sujet du bien-être psychologique au travail — un enjeu de plus en plus présent dans les entreprises clientes. 🧠 10 octobre, Journée mondiale de la santé mentale (OMS).
+
+Un environnement de travail sain, c&#x27;est aussi un environnement qui prend soin de la santé mentale de chacun.
+
+Chez Temporis, l&#x27;écoute fait partie de l&#x27;accompagnement de chaque candidat et de chaque entreprise. 🧠 Journée mondiale de la santé mentale — 10 octobre (OMS)">
+        <div class="journee-badge">🌍 🧠 Journée mondiale de la santé mentale — 10 octobre (OMS)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée mondiale de la santé mentale — 10 octobre</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée portée par l&#x27;Organisation mondiale de la santé pour aborder, avec justesse et sans excès de communication, le sujet du bien-être psychologique au travail — un enjeu de plus en plus présent dans les entreprises clientes.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🧠 10 octobre, Journée mondiale de la santé mentale (OMS).
+
+Un environnement de travail sain, c&#x27;est aussi un environnement qui prend soin de la santé mentale de chacun.
+
+Chez Temporis, l&#x27;écoute fait partie de l&#x27;accompagnement de chaque candidat et de chaque entreprise.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Rester sur un message d&#x27;écoute et de posture, sans jamais donner de conseil médical ou psychologique : orienter si besoin vers les ressources compétentes (médecine du travail, professionnels de santé).</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-novembre" data-month="novembre">
+      <div class="month-header">
+        <div class="month-number">11</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Novembre</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Inclusion &amp; réussite</div>
+          <span class="month-count">5 idées · 2 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">Semaine européenne pour l&#x27;emploi des personnes handicapées</span><span class="pill" contenteditable="true" spellcheck="false">25 novembre — Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes (ONU)</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="novembre-idea-0" data-search="Mon parcours vers l&#x27;emploi Inspirer l&#x27;audience en racontant un parcours candidat complet, de la recherche d&#x27;emploi jusqu&#x27;à la signature d&#x27;un CDI. De la recherche d&#x27;emploi à la signature d&#x27;un CDI : un parcours candidat raconté en portrait. ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Mon parcours vers l&#x27;emploi</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Inspirer l&#x27;audience en racontant un parcours candidat complet, de la recherche d&#x27;emploi jusqu&#x27;à la signature d&#x27;un CDI.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">De la recherche d&#x27;emploi à la signature d&#x27;un CDI : un parcours candidat raconté en portrait.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Structurer le récit en trois temps (le point de départ, les obstacles, la réussite) pour un contenu plus engageant qu&#x27;une simple annonce de résultat.</div>
+        
+      </article>
+      <article class="card card-journee" id="novembre-idea-1" data-search="L&#x27;emploi accessible à tous Parler inclusion en donnant la parole à un candidat sur son expérience d&#x27;accès à l&#x27;emploi, en écho à la Semaine européenne pour l&#x27;emploi des personnes handicapées. Témoignage candidat sur l&#x27;accessibilité de l&#x27;emploi et de l&#x27;accompagnement Temporis. ♿ Semaine européenne pour l&#x27;emploi des personnes handicapées — mi-novembre">
+        <div class="journee-badge">🌍 ♿ Semaine européenne pour l&#x27;emploi des personnes handicapées — mi-novembre</div>
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">L&#x27;emploi accessible à tous</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Parler inclusion en donnant la parole à un candidat sur son expérience d&#x27;accès à l&#x27;emploi, en écho à la Semaine européenne pour l&#x27;emploi des personnes handicapées.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Témoignage candidat sur l&#x27;accessibilité de l&#x27;emploi et de l&#x27;accompagnement Temporis.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Toujours recueillir l&#x27;accord explicite du candidat sur les termes utilisés pour décrire sa situation, et éviter tout vocabulaire stigmatisant.</div>
+        
+      </article>
+      <article class="card" id="novembre-idea-2" data-search="Inclusion et performance Faire de l&#x27;éducation RH auprès des entreprises en rappelant que diversifier ses recrutements est aussi un levier de performance collective. Diversifier ses recrutements est un levier de performance. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Inclusion et performance</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Faire de l&#x27;éducation RH auprès des entreprises en rappelant que diversifier ses recrutements est aussi un levier de performance collective.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Diversifier ses recrutements est un levier de performance.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Appuyer ce message avec une donnée sourcée sur l&#x27;impact de l&#x27;inclusion sur la performance des équipes, pour convaincre au-delà de la seule dimension éthique.</div>
+        
+      </article>
+      <article class="card" id="novembre-idea-3" data-search="Événements locaux Ancrer l&#x27;agence dans la vie culturelle du territoire en relayant les grands événements locaux du mois de novembre. Ces événements participent au dynamisme économique du territoire. ">
+        
+        <div class="card-head">
+          <div class="card-icon">📍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Événements locaux</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Ancrer l&#x27;agence dans la vie culturelle du territoire en relayant les grands événements locaux du mois de novembre.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Ces événements participent au dynamisme économique du territoire.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Si l&#x27;agence ou ses clients recrutent temporairement pour ces événements, le mentionner directement pour transformer le post culturel en post recrutement.</div>
+        <div class="adapt-block"><div class="adapt-label">Adaptation locale</div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Brive</span><span class="adapt-items" contenteditable="true" spellcheck="false">📚 Foire du Livre</span></div><div class="adapt-row"><span class="chip chip-agence" contenteditable="true" spellcheck="false">Sarlat</span><span class="adapt-items" contenteditable="true" spellcheck="false">🎬 Festival du Film</span></div></div>
+      </article>
+      <article class="card card-journee" id="novembre-idea-4" data-search="Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes — 25 novembre S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler que l&#x27;agence est un lieu d&#x27;écoute et de confidentialité pour toute personne en difficulté, y compris dans le cadre professionnel. 🎗️ 25 novembre, Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes.
+
+Chez Temporis, chaque candidat et chaque candidate est écouté avec bienveillance et confidentialité.
+
+Un lieu de travail sûr commence par une écoute réelle. 🎗️ Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes — 25 novembre (ONU)">
+        <div class="journee-badge">🌍 🎗️ Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes — 25 novembre (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes — 25 novembre</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler que l&#x27;agence est un lieu d&#x27;écoute et de confidentialité pour toute personne en difficulté, y compris dans le cadre professionnel.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">🎗️ 25 novembre, Journée internationale pour l&#x27;élimination de la violence à l&#x27;égard des femmes.
+
+Chez Temporis, chaque candidat et chaque candidate est écouté avec bienveillance et confidentialité.
+
+Un lieu de travail sûr commence par une écoute réelle.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Éviter tout ton moralisateur : privilégier un message court et sobre, et orienter en message privé toute personne qui réagirait en confiant une situation personnelle vers les structures d&#x27;aide compétentes.</div>
+        
+      </article>
+      </div>
+    </section>
+    <section class="month-panel" id="month-d-cembre" data-month="d-cembre">
+      <div class="month-header">
+        <div class="month-number">12</div>
+        <div class="month-headtext">
+          <h2 class="month-name" contenteditable="true" spellcheck="false">Décembre</h2>
+          <div class="month-theme" contenteditable="true" spellcheck="false">Bilan, remerciements &amp; inclusion</div>
+          <span class="month-count">6 idées · 1 journée(s) mondiale(s)</span>
+        </div>
+      </div>
+      <div class="temps-forts"><span class="temps-forts-label">Temps forts</span><div class="pill-row"><span class="pill" contenteditable="true" spellcheck="false">3 décembre — Journée internationale des personnes handicapées (ONU)</span><span class="pill" contenteditable="true" spellcheck="false">Fêtes de fin d&#x27;année</span></div></div>
+      
+      
+      <div class="card-grid">
+        
+      <article class="card" id="d-cembre-idea-0" data-search="Vos plus belles réussites 2027 Valoriser les candidats accompagnés dans l&#x27;année en réunissant leurs plus belles réussites professionnelles dans un contenu de fin d&#x27;année fédérateur. Carrousel :
+
+✅ CDI obtenus
+✅ Évolutions professionnelles
+✅ Reconversions ">
+        
+        <div class="card-head">
+          <div class="card-icon">👷</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 1</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Vos plus belles réussites 2027</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les candidats accompagnés dans l&#x27;année en réunissant leurs plus belles réussites professionnelles dans un contenu de fin d&#x27;année fédérateur.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Carrousel :
+
+✅ CDI obtenus
+✅ Évolutions professionnelles
+✅ Reconversions</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Demander l&#x27;accord de chaque candidat concerné avant de le citer, même de façon anonymisée, et privilégier les success stories déjà partagées publiquement dans l&#x27;année.</div>
+        
+      </article>
+      <article class="card" id="d-cembre-idea-1" data-search="Merci à nos entreprises partenaires Fidéliser les entreprises clientes en les remerciant collectivement pour la confiance accordée tout au long de l&#x27;année. Merci aux entreprises qui nous ont fait confiance cette année. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🏢</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 2</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Merci à nos entreprises partenaires</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Fidéliser les entreprises clientes en les remerciant collectivement pour la confiance accordée tout au long de l&#x27;année.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Merci aux entreprises qui nous ont fait confiance cette année.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Envisager en complément un message personnalisé envoyé directement aux principaux comptes clients, en plus de la publication publique.</div>
+        
+      </article>
+      <article class="card" id="d-cembre-idea-2" data-search="L&#x27;année en chiffres Valoriser les résultats de l&#x27;année dans un bilan chiffré global, en clôture de la série mensuelle de bilans. 📈 2027 chez Temporis :
+
+✅ 250 missions
+✅ 35 CDI
+✅ 100 entreprises accompagnées
+✅ 600 candidats rencontrés ">
+        
+        <div class="card-head">
+          <div class="card-icon">📊</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 3</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">L&#x27;année en chiffres</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Valoriser les résultats de l&#x27;année dans un bilan chiffré global, en clôture de la série mensuelle de bilans.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">📈 2027 chez Temporis :
+
+✅ 250 missions
+✅ 35 CDI
+✅ 100 entreprises accompagnées
+✅ 600 candidats rencontrés</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Comparer ces chiffres à ceux de l&#x27;année précédente pour valoriser la progression, si les résultats sont en hausse.</div>
+        
+      </article>
+      <article class="card" id="d-cembre-idea-3" data-search="Les coulisses de l&#x27;année Humaniser l&#x27;agence en réunissant les meilleurs moments visuels de l&#x27;année : visites entreprises, candidats, équipe, événements. Photos : visites entreprises / candidats / équipe / événements ">
+        
+        <div class="card-head">
+          <div class="card-icon">👥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 4</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Les coulisses de l&#x27;année</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Humaniser l&#x27;agence en réunissant les meilleurs moments visuels de l&#x27;année : visites entreprises, candidats, équipe, événements.</div>
+        
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Photos : visites entreprises / candidats / équipe / événements</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Construire ce post comme un vrai album souvenir, en reprenant si possible une photo emblématique de chaque mois de l&#x27;année.</div>
+        
+      </article>
+      <article class="card" id="d-cembre-idea-4" data-search="Best-of 2027 Créer de l&#x27;émotion en clôturant l&#x27;année avec une vidéo récapitulative qui remercie candidats, entreprises et équipe pour cette année passée ensemble. Vidéo récapitulative : 🎬 candidatures, 🎬 signatures, 🎬 visites clients, 🎬 moments d&#x27;équipe, 🎬 événements locaux.
+
+Merci pour cette belle année passée à vos côtés ❤️. ">
+        
+        <div class="card-head">
+          <div class="card-icon">🎥</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 5</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Best-of 2027</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">Créer de l&#x27;émotion en clôturant l&#x27;année avec une vidéo récapitulative qui remercie candidats, entreprises et équipe pour cette année passée ensemble.</div>
+        <div class="chiprow"><span class="chip chip-net">Instagram Reel</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">Vidéo récapitulative : 🎬 candidatures, 🎬 signatures, 🎬 visites clients, 🎬 moments d&#x27;équipe, 🎬 événements locaux.
+
+Merci pour cette belle année passée à vos côtés ❤️.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Réutiliser les meilleurs rushs déjà tournés dans l&#x27;année (Reels, stories) plutôt que de retourner du contenu neuf : c&#x27;est un format économique et efficace en fin d&#x27;année.</div>
+        
+      </article>
+      <article class="card card-journee" id="d-cembre-idea-5" data-search="Journée internationale des personnes handicapées — 3 décembre S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de l&#x27;agence en faveur de l&#x27;accès à l&#x27;emploi de tous les candidats, quel que soit leur situation de handicap, en cohérence avec la Semaine européenne du mois de novembre. ♿ 3 décembre, Journée internationale des personnes handicapées.
+
+Chaque candidat mérite un accompagnement adapté à sa situation.
+
+Notre équipe reste à l&#x27;écoute de tous les profils, toute l&#x27;année. ♿ Journée internationale des personnes handicapées — 3 décembre (ONU)">
+        <div class="journee-badge">🌍 ♿ Journée internationale des personnes handicapées — 3 décembre (ONU)</div>
+        <div class="card-head">
+          <div class="card-icon">🌍</div>
+          <div class="card-headtext">
+            <div class="card-eyebrow">Idée 6</div>
+            <h3 class="card-title" contenteditable="true" spellcheck="false">Journée internationale des personnes handicapées — 3 décembre</h3>
+          </div>
+        </div>
+        <div class="field-label">Objectif <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="objectif" contenteditable="true" spellcheck="false">S&#x27;associer à cette journée reconnue par l&#x27;ONU pour rappeler l&#x27;engagement de l&#x27;agence en faveur de l&#x27;accès à l&#x27;emploi de tous les candidats, quel que soit leur situation de handicap, en cohérence avec la Semaine européenne du mois de novembre.</div>
+        <div class="chiprow"><span class="chip chip-net">LinkedIn</span><span class="chip chip-net">Facebook</span></div>
+        
+        <div class="field-label">Exemple de contenu <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="texte" contenteditable="true" spellcheck="false">♿ 3 décembre, Journée internationale des personnes handicapées.
+
+Chaque candidat mérite un accompagnement adapté à sa situation.
+
+Notre équipe reste à l&#x27;écoute de tous les profils, toute l&#x27;année.</div>
+        
+        <div class="field-label">Conseil pratique <span class="pencil" title="Modifiable">&#9998;</span></div>
+        <div class="conseil" contenteditable="true" spellcheck="false">Rappeler concrètement les aménagements ou partenariats existants (Cap Emploi, Agefiph) plutôt qu&#x27;un message uniquement déclaratif.</div>
+        
+      </article>
+      </div>
+    </section>
+</main>
+
+<footer>Calendrier éditorial — document de travail interne, à adapter librement selon l'actualité de chaque agence. Les journées mondiales citées sont des dates officielles reconnues par l'ONU, l'OIT, l'OMS ou l'EAPM.</footer>
+
+<script>
+(function() {
+  const buttons = document.querySelectorAll('.nav-btn');
+  const panels = document.querySelectorAll('.month-panel');
+
+  function showMonth(id) {
+    panels.forEach(p => p.classList.toggle('active', p.id === id));
+    buttons.forEach(b => b.classList.toggle('active', b.dataset.target === id));
+    const active = document.querySelector('.nav-btn.active');
+    if (active) active.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => showMonth(btn.dataset.target));
+  });
+
+  showMonth(panels[0].id);
+
+  document.querySelectorAll('.pencil').forEach(p => {
+    p.addEventListener('click', (e) => {
+      const label = e.target.closest('.field-label');
+      const next = label.nextElementSibling;
+      if (next) {
+        next.focus();
+        const range = document.createRange();
+        range.selectNodeContents(next);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    });
+  });
+
+  const input = document.getElementById('searchInput');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    const allCards = document.querySelectorAll('.card');
+    if (!q) {
+      allCards.forEach(c => c.style.display = '');
+      return;
+    }
+    let firstMatchPanel = null;
+    panels.forEach(panel => {
+      let anyMatch = false;
+      panel.querySelectorAll('.card').forEach(card => {
+        const hay = (card.dataset.search || '').toLowerCase();
+        const match = hay.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) anyMatch = true;
+      });
+      if (anyMatch && !firstMatchPanel) firstMatchPanel = panel.id;
+    });
+    if (firstMatchPanel) showMonth(firstMatchPanel);
+  });
+})();
+</script>
+
+</body>
+</html>
